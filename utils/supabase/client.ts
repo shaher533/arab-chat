@@ -1,0 +1,16 @@
+import { createBrowserClient } from "@supabase/ssr";
+
+// عميل Supabase للمتصفح — نسخة واحدة مشتركة لكل الصفحات
+let browserClient: ReturnType<typeof createBrowserClient> | null = null;
+
+export function createClient() {
+  if (browserClient) return browserClient;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
+
+  browserClient = createBrowserClient(url, key);
+  return browserClient;
+}

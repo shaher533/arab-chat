@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">عرب شات</string>
+    <string name="title_activity_main">عرب شات</string>
+    <string name="package_name">com.shaher.arabshat</string>
+    <string name="custom_url_scheme">com.shaher.arabshat</string>
+</resources>

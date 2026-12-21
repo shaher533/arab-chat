@@ -1,0 +1,33 @@
+{
+  "name": "arab-chat",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "cap:sync": "cap sync android",
+    "apk": "cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.5.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "livekit-client": "^2.5.0",
+    "livekit-server-sdk": "~2.6.0",
+    "next": "14.2.35",
+    "react": "^18",
+    "react-dom": "^18",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^10",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}

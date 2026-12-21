@@ -1,0 +1,28 @@
+# أسرار — ممنوع تترفع
+.env
+.env.local
+.env*.local
+
+# مكتبات وبناء
+node_modules/
+.next/
+out/
+*.log
+npm-debug.log*
+
+# كاش تايبسكريبت
+tsconfig.tsbuildinfo
+
+# أندرويد
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+*.apk
+*.keystore
+*.jks
+
+# ماك / ويندوز
+.DS_Store
+Thumbs.db
