@@ -1,0 +1,31 @@
+"use client";
+
+import Link from "next/link";
+import { useI18n } from "./LangProvider";
+
+export default function AppHeader({ title, backHref }: { title?: string; backHref?: string }) {
+  const { t } = useI18n();
+  return (
+    <header className="ac-header">
+      {backHref && (
+        <Link
+          href={backHref}
+          aria-label={t("back")}
+          className="absolute inset-inline-start-2 top-1/2 -translate-y-1/2 px-3 text-3xl leading-none"
+          style={{ insetInlineStart: 8, top: "50%", transform: "translateY(-50%)" }}
+        >
+          ‹
+        </Link>
+      )}
+      {title ? (
+        <h1 className="ac-title">{title}</h1>
+      ) : (
+        <div className="ac-logo">
+          <span className="lat">ArabChat</span>
+          <span className="ar">{t("appName")}</span>
+          <span className="dot">.com</span>
+        </div>
+      )}
+    </header>
+  );
+}

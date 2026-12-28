@@ -2,17 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "./LangProvider";
 
 const icons = {
-  home: (
-    <path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3L12 3z" fill="currentColor" />
-  ),
-  heart: (
-    <path
-      d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"
-      fill="currentColor"
-    />
-  ),
+  home: <path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3L12 3z" fill="currentColor" />,
+  heart: <path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor" />,
   search: (
     <>
       <circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" strokeWidth="2.5" />
@@ -28,33 +22,26 @@ const icons = {
   ),
 };
 
-const items = [
-  { href: "/", label: "الغرف", icon: icons.home, match: (p: string) => p === "/" || p.startsWith("/category") },
-  { href: "/favorites", label: "المفضلة", icon: icons.heart, match: (p: string) => p.startsWith("/favorites") },
-  { href: "/search", label: "بحث", icon: icons.search, match: (p: string) => p.startsWith("/search") },
-  { href: "/more", label: "المزيد", icon: icons.more, match: (p: string) => p.startsWith("/more") },
-];
-
 export default function BottomNav() {
   const pathname = usePathname();
+  const { t } = useI18n();
   if (pathname.startsWith("/room/") || pathname.startsWith("/owner") || pathname.startsWith("/preview")) return null;
 
+  const items = [
+    { href: "/", label: t("rooms"), icon: icons.home, match: (p: string) => p === "/" || p.startsWith("/category") || p.startsWith("/featured") },
+    { href: "/favorites", label: t("favorites"), icon: icons.heart, match: (p: string) => p.startsWith("/favorites") },
+    { href: "/search", label: t("search"), icon: icons.search, match: (p: string) => p.startsWith("/search") },
+    { href: "/more", label: t("more"), icon: icons.more, match: (p: string) => p.startsWith("/more") },
+  ];
+
   return (
-    <nav className="fixed bottom-0 left-1/2 z-30 flex h-14 w-full max-w-md -translate-x-1/2 bg-[#C86D98] text-white">
+    <nav className="ac-tabbar">
       {items.map((it) => {
         const active = it.match(pathname);
         return (
-          <Link
-            key={it.href}
-            href={it.href}
-            className={`flex flex-1 flex-col items-center justify-center gap-0.5 text-[13px] font-bold ${
-              active ? "opacity-100" : "opacity-55"
-            }`}
-          >
-            <svg viewBox="0 0 24 24" className={`h-[22px] w-[22px] ${active ? "" : "opacity-90"}`}>
-              {it.icon}
-            </svg>
-            {it.label}
+          <Link key={it.href} href={it.href} className={`ac-tab ${active ? "on" : ""}`}>
+            <svg viewBox="0 0 24 24">{it.icon}</svg>
+            <span className="ac-tab-lbl">{it.label}</span>
           </Link>
         );
       })}

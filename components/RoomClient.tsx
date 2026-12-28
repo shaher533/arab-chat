@@ -9,7 +9,13 @@ import { COLORED_ROLES, ROLE_INFO, STAFF_ROLES, TEXT_COLORS } from "@/lib/consta
 import { useVoice } from "@/lib/useVoice";
 import { playSound, setSoundsOn, soundsOn, unlockSounds } from "@/lib/sounds";
 import LoginSheet from "./LoginSheet";
+import VideoPanel from "./VideoPanel";
+import RoomThemePanel, { type RoomTheme } from "./RoomThemePanel";
+import { useI18n } from "./LangProvider";
+import { useVideo } from "@/lib/useVideo";
+import { loadSettings, textSizeOf } from "@/lib/user-settings";
 import Avatar from "./Avatar";
+import { registerBack } from "@/lib/back";
 import type { Perms } from "./AccountsManager";
 import RoomAdmin from "./RoomAdmin";
 import PrivateChat from "./PrivateChat";
@@ -39,11 +45,17 @@ const clock = (iso: string) => {
 const borderOf = (role: string) =>
   STAFF_ROLES.includes(role) ? "#f5a31a" : role === "guest" ? "#c9c9c9" : "#111";
 
-type Panel = "none" | "users" | "menu" | "settings" | "admin" | "pm";
+type Panel = "none" | "users" | "menu" | "settings" | "admin" | "pm" | "theme" | "profile";
 type UserMenu = { user: OnlineUser; y: number; view: "main" | "mod" | "mute" };
 type MicState = { holder: string | null; left: number | null; total: number };
 type Vote = { id: string; target: string; started_by: string; yes: number; no: number; mine: string | null };
-type UserInfo = { username: string; role: string; status: string | null; joined_at: string | null; muted_until: string | null; ip: string | null };
+type UserInfo = { username: string; role: string; status: string | null; joined_at: string | null; muted_until: string | null; ip: string | null; country?: string | null };
+
+// كود الدولة → علم
+const flagOf = (cc?: string | null) =>
+  cc && /^[A-Za-z]{2}$/.test(cc)
+    ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 127397 + c.charCodeAt(0)))
+    : "";
 
 const MUTE_OPTIONS: [string, number][] = [
   ["15 دقيقة", 15],
@@ -56,6 +68,37 @@ const MUTE_OPTIONS: [string, number][] = [
 ];
 
 type DemoData = { session: Session; messages: Message[]; online?: OnlineUser[]; panel?: Panel };
+
+
+// علامة الرتبة بجوار الاسم في قايمة الأعضاء (تاج / درع / نجمة)
+function RoleMark({ role }: { role: string }) {
+  const box = { width: "clamp(12px,4vw,18px)", height: "clamp(12px,4vw,18px)" } as const;
+  if (role === "master" || role === "master_f")
+    return (
+      <svg viewBox="0 0 24 24" style={box} fill="#E8B21F" aria-hidden>
+        <path d="M3 7l4 3 5-6 5 6 4-3-2 11H5z" />
+      </svg>
+    );
+  if (role === "s_admin")
+    return (
+      <svg viewBox="0 0 24 24" style={box} fill="#1b8f00" aria-hidden>
+        <path d="M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z" />
+      </svg>
+    );
+  if (role === "admin")
+    return (
+      <svg viewBox="0 0 24 24" style={box} fill="none" stroke="#1a1ab0" strokeWidth="2" aria-hidden>
+        <path d="M12 2l8 3v7c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V5z" />
+      </svg>
+    );
+  if (role === "member")
+    return (
+      <svg viewBox="0 0 24 24" style={box} fill="#9b4fb3" aria-hidden>
+        <path d="M12 2.6l2.9 6.1 6.7.95-4.9 4.65 1.2 6.6L12 17.6l-5.9 3.3 1.2-6.6L2.4 9.65l6.7-.95z" />
+      </svg>
+    );
+  return null;
+}
 
 export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData }) {
   const router = useRouter();
@@ -97,6 +140,11 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const inputRef = useRef<HTMLInputElement>(null);
 
   const voice = useVoice(session);
+  const video = useVideo(session, room.id);
+  const { t } = useI18n();
+  const [msgSet] = useState(() => loadSettings());
+  const [theme, setTheme] = useState<RoomTheme>({});
+  const [welcome, setWelcome] = useState("");
 
   // صلاحيات المستخدم الحالي في الغرفة
   useEffect(() => {
@@ -112,6 +160,23 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   }, [session?.token]);
 
   useEffect(() => setIgnored(getIgnored()), []);
+
+  // تصميم الغرفة (الماستر) — ألوان + نسج + رسالة الترحيب
+  useEffect(() => {
+    let alive = true;
+    supabase
+      .rpc("room_theme_get", { p_room: room.id })
+      .then(({ data }) => {
+        if (!alive || !data || typeof data !== "object") return;
+        const d = data as { theme?: RoomTheme; welcome?: string | null };
+        setTheme(d.theme ?? {});
+        setWelcome(d.welcome ?? "");
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.id]);
 
   // عدّاد المحادثات الخاصة + التصويت الجاري
   useEffect(() => {
@@ -400,6 +465,9 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
     const { data, error: err } = await supabase.rpc("user_info", { p_token: session.token, p_username: name });
     if (err) return handleError(err.message);
     setInfoUser(data as UserInfo);
+    const { data: net } = await supabase.rpc("user_net", { p_token: session.token, p_username: name });
+    if (net && typeof net === "object")
+      setInfoUser((u) => (u ? { ...u, country: (net as { country?: string }).country ?? null } : u));
   };
   const ignoreUser = (name: string) => setIgnored(toggleIgnored(name));
   const togglePmBlock = async (name: string, block: boolean) => {
@@ -466,10 +534,28 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const can = (k: string) => !!perms?.perms?.[k];
   const canModerate = can("kick") || can("ban") || can("stop");
   const canManage = Object.values(perms?.perms ?? {}).some(Boolean);
-  const staffColor = (role: string) => (COLORED_ROLES.includes(role) ? ROLE_INFO[role]?.color : undefined);
+  // ألوان الأسماء حسب البالِت الرسمي
+  const staffColor = (role: string) =>
+    ["master", "master_f", "s_admin", "admin"].includes(role)
+      ? "#C00000"
+      : role === "member"
+        ? "#F09010"
+        : "#111111";
   const guestBlocked = !!session && session.role === "guest" && !room.allow_guest_chat;
   const holder = voice.holder;
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? "none" : p));
+
+  // الرجوع: يقفل البانل/الشيت المفتوح الأول وميروحش لشاشة تانية
+  useEffect(() => {
+    if (panel === "none" && !showColors && !userMenu && !infoUser) return;
+    return registerBack(() => {
+      if (userMenu) { setUserMenu(null); return true; }
+      if (infoUser) { setInfoUser(null); return true; }
+      if (showColors) { setShowColors(false); return true; }
+      setPanel("none");
+      return true;
+    });
+  }, [panel, showColors, userMenu, infoUser]);
 
   const menuItems: { label: string; onClick: () => void; show?: boolean }[] = [
     { label: "الحالة", onClick: setStatus },
@@ -489,48 +575,52 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
       },
     },
     { label: canManage ? "ادارة الغرفة" : "معلومات الغرفة", onClick: () => setPanel("admin") },
-    { label: "تغيير كلمة المرور", onClick: changePassword },
+    {
+      label: "تصميم الغرفة",
+      onClick: () => setPanel("theme"),
+      show: !!session && ["master", "master_f", "s_admin", "admin"].includes(session.role),
+    },
+    { label: "تعديل ملفي", onClick: () => setPanel("profile") },
     { label: "تبليغ", onClick: report },
     { label: "خروج", onClick: leave },
   ];
 
   return (
-    <div className="relative flex h-[100dvh] flex-col bg-[#eaf3fa] text-black" onPointerDown={unlockSounds}>
+    <div className="ac-shell" onPointerDown={unlockSounds}>
       {/* عناصر الصوت المخفية */}
       <div ref={voice.audioBox} className="hidden" />
 
       {/* الشريط العلوي */}
-      <header dir="rtl" className="relative z-30 flex h-[58px] shrink-0 items-center gap-1.5 bg-[#4a9fd4] px-2">
-        {/* بيضة اسم الغرفة + المايك */}
-        <div className="relative flex h-[48px] w-[58%] items-center gap-1 overflow-hidden rounded-xl bg-white px-1.5 shadow-sm">
-          {holder?.speaking && <span className="absolute inset-y-0 right-0 w-1/3 bg-[#eaf3fa]" />}
-          <div className="relative z-10 min-w-0 flex-1 leading-[1.05]">
-            <div dir="auto" className="line-clamp-2 text-[16px] font-extrabold text-[#0e2b3d]">
-              {room.name}
-            </div>
-            {holder && (
-              <div className="truncate text-[11px] font-bold text-[#3f97cf]">
-                🎤 {holder.me ? "أنا" : holder.identity}
-                {micLeft !== null
-                  ? ` · ${Math.floor(micLeft / 60)}:${String(micLeft % 60).padStart(2, "0")}`
-                  : ""}
-              </div>
-            )}
+      <header
+        className="ac-room-header"
+        style={
+          theme.header
+            ? { background: theme.header, backgroundImage: "none" }
+            : undefined
+        }
+      >
+        <div className="ac-title-box">
+          <div className="spkbox">
+            <button onClick={voice.toggleDeaf} aria-label={voice.deaf ? "تشغيل صوت الغرفة" : "كتم صوت الغرفة"}>
+              <SpeakerIcon size={22} muted={voice.deaf} />
+            </button>
           </div>
-          <button
-            onClick={voice.toggleDeaf}
-            aria-label={voice.deaf ? "تشغيل صوت الغرفة" : "كتم صوت الغرفة"}
-            className="relative z-10 shrink-0"
-          >
-            <SpeakerIcon size={30} muted={voice.deaf} />
-          </button>
+          <div className="t">
+            <span dir="auto">
+              {room.name}
+              {holder ? ` · 🎤 ${holder.me ? "أنا" : holder.identity}` : ""}
+              {holder && micLeft !== null
+                ? ` ${Math.floor(micLeft / 60)}:${String(micLeft % 60).padStart(2, "0")}`
+                : ""}
+            </span>
+          </div>
           {can("mic_control") && holder && micLeft !== null && (
             <button
               onClick={async () => {
                 if (await rpcDo("mic_renew", {})) pollMic();
               }}
               aria-label="تجديد وقت المايك"
-              className="relative z-10 h-6 w-6 shrink-0 rounded-full bg-green-600 text-sm font-bold text-white"
+              className="shrink-0 self-center rounded-full bg-green-600 px-1 text-xs font-bold text-white"
             >
               ⟳
             </button>
@@ -539,53 +629,46 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
             <button
               onClick={() => voice.drop(holder.identity)}
               aria-label="إنزال من المايك"
-              className="relative z-10 h-6 w-6 shrink-0 rounded-full bg-red-500 text-sm font-bold text-white"
+              className="shrink-0 self-center rounded-full bg-red-500 px-1 text-xs font-bold text-white"
             >
               ✕
             </button>
           )}
         </div>
 
-        <span className="flex-1" />
-
-        <button onClick={() => toggle("users")} aria-label="المتصلون" className="relative">
-          <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#f2c33c]" fill="currentColor">
-            <circle cx="9" cy="7.6" r="3.1" />
-            <path d="M2.8 18.4c0-3.1 2.7-5.1 6.2-5.1s6.2 2 6.2 5.1v.9H2.8v-.9z" />
-            <circle cx="17.1" cy="8.4" r="2.4" />
-            <path d="M16.6 13.3c2.6.2 4.6 2 4.6 4.5v1.5h-4.2v-.9c0-1.9-.6-3.5-1.6-4.6l1.2-.5z" />
-          </svg>
-          <span className="absolute -bottom-1 -left-1 min-w-[17px] rounded-full bg-white px-1 text-center text-[10px] font-extrabold text-[#c0741a]">
-            {online.length}
-          </span>
-        </button>
-        <button onClick={() => openPm(null)} aria-label="المحادثات الخاصة" className="relative">
-          <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#f2c33c]" fill="currentColor">
-            <path d="M4 3.5h16a1.2 1.2 0 0 1 1.2 1.2v10.1a1.2 1.2 0 0 1-1.2 1.2H9.7l-4.3 3.5a.6.6 0 0 1-1-.47V4.7A1.2 1.2 0 0 1 4 3.5z" />
-          </svg>
-          {pmUnread > 0 && (
-            <span className="absolute -right-1 -top-1 min-w-[20px] rounded-full bg-red-500 px-1 text-center text-[11px] font-extrabold text-white">
-              {pmUnread}
+        <div className="ac-icons">
+          <button onClick={() => toggle("users")} aria-label={t("usersCount", { n: online.length })}>
+            <UsersIcon size={26} />
+            <span className="absolute -bottom-1 -start-1 min-w-[16px] rounded-full bg-white px-1 text-center text-[10px] font-extrabold text-[#c0741a]">
+              {online.length}
             </span>
-          )}
-        </button>
-        <button onClick={() => toggle("menu")} aria-label="القائمة">
-          <MenuIcon size={38} />
-        </button>
+          </button>
+          <button onClick={() => openPm(null)} aria-label="المحادثات الخاصة">
+            <BubbleIcon size={26} />
+            {pmUnread > 0 && (
+              <span className="absolute -end-1 -top-1 min-w-[18px] rounded-full bg-red-500 px-1 text-center text-[11px] font-extrabold text-white">
+                {pmUnread}
+              </span>
+            )}
+          </button>
+          <button onClick={() => toggle("menu")} aria-label="القائمة">
+            <MenuIcon size={30} />
+          </button>
+        </div>
       </header>
 
       {/* القائمة المنسدلة */}
       {panel === "menu" && (
         <>
           <div className="fixed inset-0 z-30" onClick={() => setPanel("none")} />
-          <nav className="absolute right-0 top-[58px] z-40 w-[66%] max-w-[300px] bg-[#2f2f2f] shadow-xl">
+          <nav className="ac-menu">
             {menuItems
               .filter((m) => m.show !== false)
               .map((m, i, arr) => (
                 <button
                   key={m.label}
                   onClick={m.onClick}
-                  className={`block w-full px-4 py-3.5 text-right text-2xl font-bold text-white ${
+                  className={`block w-full px-4 py-3 text-start text-lg font-bold text-white ${
                     i < arr.length - 1 ? "border-b border-[#4b4b4b]" : ""
                   }`}
                 >
@@ -596,11 +679,11 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
         </>
       )}
 
-      {/* الاعدادات */}
+      {/* إعدادات داخل الغرفة */}
       {panel === "settings" && (
-        <div className="absolute inset-x-0 top-[58px] z-20 mx-auto w-full max-w-md border-b bg-white p-3 shadow-lg">
+        <div className="absolute inset-x-0 top-[68px] z-20 mx-auto w-full max-w-[480px] border-b bg-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xl font-extrabold">لون الخط</span>
+            <span className="text-lg font-extrabold">لون الخط</span>
             <button onClick={() => setPanel("none")} className="rounded bg-gray-200 px-3 py-1 font-bold">
               تم
             </button>
@@ -611,12 +694,12 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                 key={c}
                 onClick={() => setColor(c)}
                 aria-label={c}
-                className={`h-9 w-9 rounded-full border-4 ${c === color ? "border-gray-400" : "border-white shadow"}`}
+                className={`h-8 w-8 rounded-full border-4 ${c === color ? "border-gray-400" : "border-white shadow"}`}
                 style={{ background: c }}
               />
             ))}
           </div>
-          <label className="mt-3 flex items-center gap-3 text-xl font-bold">
+          <label className="mt-3 flex items-center gap-3 text-base font-bold">
             <input
               type="checkbox"
               checked={sound}
@@ -624,19 +707,22 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                 setSound(e.target.checked);
                 setSoundsOn(e.target.checked);
               }}
-              className="h-6 w-6"
+              className="h-5 w-5"
             />
-            أصوات الغرفة (دخول / خروج / مايك)
+            {t("sounds")} ({t("soundsHint")})
           </label>
-          <div className="mt-3 text-xl font-extrabold">ممنوعون من مراسلتك</div>
+          <div className="mt-3 text-base font-extrabold">ممنوعون من مراسلتك</div>
           {blocked.length === 0 ? (
             <p className="py-1 text-sm text-gray-400">لا أحد. للمنع: اضغط على اسم المتصل ← منع الرسائل</p>
           ) : (
             <div className="mt-1 max-h-32 overflow-y-auto">
               {blocked.map((b) => (
                 <div key={b} dir="ltr" className="flex items-center justify-between border-b py-1">
-                  <span dir="auto" className="truncate text-lg font-bold">{b}</span>
-                  <button onClick={() => togglePmBlock(b, false)} className="rounded bg-[#cc709d] px-2 py-0.5 text-sm font-bold text-white">
+                  <span dir="auto" className="truncate text-base font-bold">{b}</span>
+                  <button
+                    onClick={() => togglePmBlock(b, false)}
+                    className="rounded bg-[#cc709d] px-2 py-0.5 text-sm font-bold text-white"
+                  >
                     السماح
                   </button>
                 </div>
@@ -648,56 +734,91 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
 
       {/* تصويت جارٍ */}
       {vote && (
-        <div dir="rtl" className="flex shrink-0 items-center gap-2 bg-[#efe2f7] px-3 py-1.5 text-base font-bold">
-          <span className="min-w-0 flex-1 truncate">🗳️ طرد {vote.target}؟ ({vote.yes} نعم / {vote.no} لا)</span>
+        <div dir="rtl" className="flex shrink-0 items-center gap-2 bg-[#efe2f7] px-3 py-1.5 text-sm font-bold">
+          <span className="min-w-0 flex-1 truncate">
+            🗳️ طرد {vote.target}؟ ({vote.yes} نعم / {vote.no} لا)
+          </span>
           {vote.target.toLowerCase() !== session?.username.toLowerCase() && (
             <>
-              <button onClick={() => castVote(true)} className={`rounded px-3 py-1 text-white ${vote.mine === "yes" ? "bg-green-700" : "bg-green-500"}`}>نعم</button>
-              <button onClick={() => castVote(false)} className={`rounded px-3 py-1 text-white ${vote.mine === "no" ? "bg-red-700" : "bg-red-500"}`}>لا</button>
+              <button
+                onClick={() => castVote(true)}
+                className={`rounded px-3 py-1 text-white ${vote.mine === "yes" ? "bg-green-700" : "bg-green-500"}`}
+              >
+                نعم
+              </button>
+              <button
+                onClick={() => castVote(false)}
+                className={`rounded px-3 py-1 text-white ${vote.mine === "no" ? "bg-red-700" : "bg-red-500"}`}
+              >
+                لا
+              </button>
             </>
           )}
         </div>
       )}
 
-      {/* المتصلون (شكل لقانا: القائمة + شريط الدردشة الضيق) */}
+      {/* الفيديو */}
+      {panel !== "users" && <VideoPanel video={video} />}
+
+      {/* المتصلون */}
       {panel === "users" && (
-        <div dir="ltr" className="flex min-h-0 flex-1">
-          <div dir="ltr" className="min-w-0 flex-1 overflow-y-auto bg-white">
+        <div className="ac-users">
+          <div className="ac-users-list">
             {online.length === 0 ? (
-              <div className="p-6 text-center text-gray-400">لا أحد متصل</div>
+              <div className="p-6 text-center text-gray-400">{t("noOneOnline")}</div>
             ) : (
               online.map((u) => {
                 const speaking = holder?.identity === u.username;
+                const camming = video.live.includes(u.username);
                 return (
                   <button
                     key={u.username}
-                    onClick={(e) => setUserMenu({ user: u, y: (e.currentTarget as HTMLElement).getBoundingClientRect().top, view: "main" })}
-                    className="relative flex w-full items-center gap-2.5 border-b border-[#dcdcdc] px-2 py-1 text-left"
+                    onClick={(e) =>
+                      setUserMenu({
+                        user: u,
+                        y: (e.currentTarget as HTMLElement).getBoundingClientRect().top,
+                        view: "main",
+                      })
+                    }
+                    className="ac-user-row"
                   >
-                    <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-lg bg-[#e3e3e3]">
-                      <Avatar id={u.avatar} size={36} />
+                    <span className="ac-u-avatar">
+                      <Avatar id={u.avatar} />
+                      {speaking && (
+                        <span className="ac-u-mic">
+                          <MicIcon size={16} live />
+                        </span>
+                      )}
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span dir="auto" className="block truncate text-[23px] font-extrabold leading-tight" style={{ color: staffColor(u.role) ?? "#111" }}>
-                        {u.username}
+                    <span className="ac-u-main">
+                      <span className="ac-u-line">
+                        <RoleMark role={u.role} />
+                        <span
+                          dir="auto"
+                          className="ac-u-name"
+                          style={{ color: staffColor(u.role) ?? "#111" }}
+                        >
+                          {u.username}
+                          {camming ? " 📹" : ""}
+                        </span>
                       </span>
                       {u.status && (
-                        <span dir="auto" className="block truncate text-base font-bold text-gray-500">
+                        <span dir="auto" className="ac-u-status">
                           {u.status}
                         </span>
                       )}
                     </span>
-                    {speaking && <MicIcon size={34} live />}
+
                   </button>
                 );
               })
             )}
           </div>
-          <div dir="ltr" className="w-[13%] shrink-0 overflow-hidden border-l-2 border-[#d8d8d8] bg-white" onClick={() => setPanel("none")}>
+          <div className="ac-sliver" onClick={() => setPanel("none")}>
             {online.slice(0, 14).map((u) => (
-              <div key={"strip-" + u.username} className="flex items-center justify-center border-b border-[#ececec] py-1">
-                <span className="block h-[30px] w-[4px] rounded" style={{ background: staffColor(u.role) ?? "#c2749a" }} />
-                <Avatar id={u.avatar} size={28} />
+              <div key={"strip-" + u.username} className="ac-sliver-item">
+                <span className="bar" style={{ background: staffColor(u.role) ?? "#c2749a" }} />
+                <Avatar id={u.avatar} className="ac-av-sm" />
               </div>
             ))}
           </div>
@@ -706,59 +827,70 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
 
       {/* بادج عدد المتواجدين */}
       {panel === "users" && (
-        <div dir="ltr" className="pointer-events-none absolute bottom-[74px] left-2 z-30 flex items-center gap-1 rounded-lg bg-[#45c9a5] px-2 py-1 shadow-lg">
-          <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="3.5">
+        <div className="ac-badge-float pointer-events-none">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3.5">
             <path d="M4 13l5 5L20 6" />
           </svg>
-          <span dir="ltr" className="text-[20px] font-extrabold text-white">{online.length}</span>
+          <span>{online.length}</span>
         </div>
       )}
 
       {/* الرسائل */}
       {panel !== "users" && (
-        <div dir="ltr" className="flex-1 overflow-y-auto bg-[#eaf3fa]" onClick={() => panel !== "menu" && setPanel("none")}>
+        <div
+          className={`ac-msgs-wrap ${
+            theme.pattern && theme.pattern !== "none" ? `ac-pat-${theme.pattern}` : ""
+          }`}
+          style={theme.chatBg ? { background: theme.chatBg } : undefined}
+          onClick={() => panel !== "menu" && setPanel("none")}
+        >
+          {welcome.trim() !== "" && (
+            <div className="ac-pinned">
+              <div className="ac-rule" />
+              <span dir="auto">{welcome}</span>
+              <div className="ac-rule" />
+            </div>
+          )}
           {messages
             .filter((m) => m.sender_role.startsWith("system_") || !ignored.includes(m.sender_name))
             .map((m) =>
-              m.sender_role === "system_clear" ? (
-                <div key={m.id} className="my-2 text-center text-xs text-gray-500">
-                  {m.content}
-                </div>
-              ) : m.sender_role.startsWith("system_") ? (
-                <div
-                  key={m.id}
-                  dir="auto"
-                  className="border-b border-[#dcdcdc] px-3 py-1.5 text-center text-xl font-bold"
-                  style={{
-                    background: m.sender_role === "system_warn" ? "#fff1c9" : m.sender_role === "system_vote" ? "#efe2f7" : m.sender_role === "system_leave" ? "#fde3e3" : "#dff5d6",
-                  }}
-                >
-                  {m.content}
-                </div>
-              ) : (
+              m.sender_role.startsWith("system_") ? (
                 <div
                   key={m.id}
                   dir="rtl"
-                  className="border-b border-[#eef1f4] bg-white"
-                  style={{ borderLeft: `5px solid ${borderOf(m.sender_role)}` }}
+                  className={`ac-sys ${
+                    m.sender_role === "system_warn"
+                      ? "warn"
+                      : m.sender_role === "system_vote"
+                      ? "vote"
+                      : m.sender_role === "system_leave"
+                      ? "leave"
+                      : ""
+                  }`}
                 >
-                  <div className="flex items-center gap-1.5 px-2 pt-1.5">
-                    <Avatar id={m.sender_avatar} size={26} />
-                    <span
-                      className="min-w-0 truncate text-[18px] font-extrabold"
-                      style={{ color: staffColor(m.sender_role) }}
-                    >
-                      {m.sender_name}
-                    </span>
-                    <span className="flex-1" />
-                    <span dir="ltr" className="shrink-0 text-[12px] font-bold text-[#8d8d8d]">
-                      {clock(m.created_at)}
-                    </span>
+                  <span className="tm" dir="ltr">{clock(m.created_at)}</span>
+                  <span dir="auto">{m.content}</span>
+                </div>
+              ) : (
+                <div key={m.id} dir="rtl" className="ac-msg">
+                  <div className="ac-msg-head">
+                    <svg className="star" viewBox="0 0 24 24" fill="#FFD21F" stroke="#111" strokeWidth="1.6" strokeLinejoin="round">
+                      <path d="M12 2.6l2.9 6.1 6.7.95-4.9 4.65 1.2 6.6L12 17.6l-5.9 3.3 1.2-6.6L2.4 9.65l6.7-.95z" />
+                    </svg>
+                    <span className="nm" dir="auto">{m.sender_name}</span>
+                    <span className="tm" dir="ltr">{clock(m.created_at)}</span>
                   </div>
                   <div
+                    className="ac-msg-body"
                     dir="auto"
-                    className="whitespace-pre-wrap break-words px-2 pb-2 text-[22px] font-bold leading-snug"
-                    style={{ color: m.text_color }}
+                    style={{
+                      color:
+                        m.text_color && m.text_color !== "#000000" && m.text_color !== "#111111"
+                          ? m.text_color
+                          : "#5C2426",
+                      fontWeight: msgSet.oldText ? 700 : 800,
+                      fontSize: `${textSizeOf(msgSet.size)}rem`,
+                    }}
                   >
                     {m.content}
                   </div>
@@ -774,8 +906,11 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
         <>
           <div className="fixed inset-0 z-40" onClick={() => setUserMenu(null)} />
           <nav
-            className="fixed left-[14%] z-50 w-[70%] max-w-[320px] bg-[#2f2f2f] shadow-xl"
-            style={{ top: Math.min(userMenu.y, typeof window === "undefined" ? 300 : Math.max(60, window.innerHeight - 480)) }}
+            className="fixed z-50 w-[70%] max-w-[320px] bg-[#2f2f2f] shadow-xl"
+            style={{
+              insetInlineStart: "14%",
+              top: Math.min(userMenu.y, typeof window === "undefined" ? 300 : Math.max(60, window.innerHeight - 480)),
+            }}
           >
             {(() => {
               const u = userMenu.user.username;
@@ -785,7 +920,9 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                   key={label}
                   onClick={fn}
                   dir="auto"
-                  className={`block w-full px-4 py-3.5 text-right text-2xl font-bold text-white ${last ? "" : "border-b border-[#4b4b4b]"}`}
+                  className={`block w-full px-4 py-3 text-start text-lg font-bold text-white ${
+                    last ? "" : "border-b border-[#4b4b4b]"
+                  }`}
                 >
                   {label}
                 </button>
@@ -798,15 +935,27 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
               if (userMenu.view === "main") {
                 items = [
                   ...(self ? [] : ([["محادثة خاصة", () => openPm(u)]] as [string, () => void][])),
-                  [u, done(() => { setText((t) => `${t}${u} `); setPanel("none"); inputRef.current?.focus(); })],
+                  [
+                    u,
+                    done(() => {
+                      setText((v) => `${v}${u} `);
+                      setPanel("none");
+                      inputRef.current?.focus();
+                    }),
+                  ],
                   ...(self
                     ? []
                     : ([
                         [ignored.includes(u) ? "الغاء التجاهل" : "تجاهل", done(() => ignoreUser(u))],
-                        [blocked.includes(u.toLowerCase()) ? "السماح بالرسائل" : "منع الرسائل", done(() => togglePmBlock(u, !blocked.includes(u.toLowerCase())))],
+                        [
+                          blocked.includes(u.toLowerCase()) ? "السماح بالرسائل" : "منع الرسائل",
+                          done(() => togglePmBlock(u, !blocked.includes(u.toLowerCase()))),
+                        ],
                         ["تبليغ", done(() => reportUser(u))],
                       ] as [string, () => void][])),
-                  ...(canModerate ? ([["خيارات المشرف ◄", () => setUserMenu({ ...userMenu, view: "mod" })]] as [string, () => void][]) : []),
+                  ...(canModerate
+                    ? ([["خيارات المشرف ◄", () => setUserMenu({ ...userMenu, view: "mod" })]] as [string, () => void][])
+                    : []),
                 ];
               } else if (userMenu.view === "mod") {
                 items = [
@@ -817,11 +966,16 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                         ...(can("kick") ? [["طرد", done(() => modKick(u))]] : []),
                         ...(can("ban") ? [["حظر", done(() => modBan(u))]] : []),
                         ...(can("stop") ? [["ايقاف", () => setUserMenu({ ...userMenu, view: "mute" })]] : []),
-                        ...(can("kick") ? [["ارسال تحذير", done(() => modWarn(u))], ["تصويت", done(() => modVote(u))]] : []),
+                        ...(can("kick")
+                          ? ([["ارسال تحذير", done(() => modWarn(u))], ["تصويت", done(() => modVote(u))]] as [string, () => void][])
+                          : []),
                       ] as [string, () => void][])),
                 ];
               } else {
-                items = [...MUTE_OPTIONS.map(([l, m]) => [l, done(() => modMute(u, m))] as [string, () => void]), ["الغاء الايقاف", done(() => modMute(u, 0))]];
+                items = [
+                  ...MUTE_OPTIONS.map(([l, m]) => [l, done(() => modMute(u, m))] as [string, () => void]),
+                  ["الغاء الايقاف", done(() => modMute(u, 0))],
+                ];
               }
               return items.map(([l, f], i) => row(l, f, i === items.length - 1));
             })()}
@@ -833,14 +987,43 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
       {infoUser && (
         <>
           <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setInfoUser(null)} />
-          <div dir="rtl" className="fixed left-1/2 top-1/3 z-50 w-[82%] max-w-[340px] -translate-x-1/2 bg-[#2f2f2f] p-4 text-xl font-bold text-white shadow-xl">
-            <div className="mb-2 text-2xl" style={{ color: staffColor(infoUser.role) ?? "#fff" }}>{infoUser.username}</div>
+          <div
+            dir="rtl"
+            className="fixed left-1/2 top-1/3 z-50 w-[82%] max-w-[340px] -translate-x-1/2 bg-[#2f2f2f] p-4 text-base font-bold text-white shadow-xl"
+          >
+            <div className="mb-2 text-xl" style={{ color: staffColor(infoUser.role) ?? "#fff" }}>
+              {infoUser.username}
+            </div>
             <div>الرتبة: {ROLE_INFO[infoUser.role]?.label ?? infoUser.role}</div>
             {infoUser.status && <div>الحالة: {infoUser.status}</div>}
-            {infoUser.joined_at && <div>دخل: {new Date(infoUser.joined_at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" })}</div>}
-            {infoUser.muted_until && <div className="text-amber-300">موقوف حتى {new Date(infoUser.muted_until).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</div>}
-            {infoUser.ip && <div dir="ltr" className="text-left text-base text-gray-300">IP {infoUser.ip}</div>}
-            <button onClick={() => setInfoUser(null)} className="mt-3 w-full rounded bg-[#cc709d] py-2">إغلاق</button>
+            {infoUser.joined_at && (
+              <div>
+                دخل:{" "}
+                {new Date(infoUser.joined_at).toLocaleTimeString("ar-EG", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZone: "Africa/Cairo",
+                })}
+              </div>
+            )}
+            {infoUser.muted_until && (
+              <div className="text-amber-300">
+                موقوف حتى {new Date(infoUser.muted_until).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}
+              </div>
+            )}
+            {infoUser.country && (
+              <div>
+                الدولة: {flagOf(infoUser.country)} {infoUser.country}
+              </div>
+            )}
+            {infoUser.ip && (
+              <div dir="ltr" className="text-left text-sm text-gray-300">
+                IP {infoUser.ip}
+              </div>
+            )}
+            <button onClick={() => setInfoUser(null)} className="mt-3 w-full rounded bg-[#cc709d] py-2">
+              إغلاق
+            </button>
           </div>
         </>
       )}
@@ -850,16 +1033,58 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
         <RoomAdmin session={session} perms={perms} onClose={() => setPanel("none")} />
       )}
 
+      {/* ملفي (تعديل الملف الشخصي) */}
+      {panel === "profile" && session && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/45" onClick={() => setPanel("none")} />
+          <div className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[480px] rounded-t-2xl bg-white p-4 text-center">
+            <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-[#E4EDF5]">
+              <Avatar id={session.avatar} className="ac-av-lg" />
+            </div>
+            <div className="text-lg font-extrabold">{session.username}</div>
+            <div className="mb-3 text-sm font-bold text-gray-500">
+              {ROLE_INFO[session.role]?.label ?? session.role}
+            </div>
+            <p className="mb-3 text-sm font-bold text-gray-500">
+              تعديل الصورة والاسم والجنسية هيتضاف في مرحلة الملفي.
+            </p>
+            <button onClick={() => setPanel("none")} className="w-full rounded bg-[#A63A6E] py-2 font-extrabold text-white">
+              إغلاق
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* تصميم الغرفة (الماستر) */}
+      {panel === "theme" && session && (
+        <RoomThemePanel
+          session={session}
+          roomId={room.id}
+          onClose={() => setPanel("none")}
+          onSaved={(th, w) => {
+            setTheme(th);
+            setWelcome(w);
+          }}
+        />
+      )}
+
       {/* المحادثة الخاصة */}
       {panel === "pm" && session && (
-        <PrivateChat session={session} initialPeer={pmPeer} onClose={() => { setPmPeer(null); setPanel("none"); }} />
+        <PrivateChat
+          session={session}
+          initialPeer={pmPeer}
+          onClose={() => {
+            setPmPeer(null);
+            setPanel("none");
+          }}
+        />
       )}
 
       {/* شريط الكتابة */}
       {session && (
         <form onSubmit={send} className="relative shrink-0">
           {showColors && (
-            <div className="absolute bottom-full left-2 mb-1 flex gap-1.5 rounded-lg border bg-white p-2 shadow-lg">
+            <div className="absolute bottom-full start-2 mb-1 flex gap-1.5 rounded-lg border bg-white p-2 shadow-lg">
               {TEXT_COLORS.map((c) => (
                 <button
                   key={c}
@@ -876,16 +1101,16 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
             </div>
           )}
           {showEmoji && (
-            <div className="absolute bottom-full right-2 mb-1 grid w-[85%] max-w-[360px] grid-cols-10 gap-0.5 border bg-white p-1 shadow-lg">
+            <div className="absolute bottom-full end-2 mb-1 grid w-[85%] max-w-[360px] grid-cols-10 gap-0.5 border bg-white p-1 shadow-lg">
               {EMOJIS.map((e) => (
                 <button
                   key={e}
                   type="button"
                   onClick={() => {
-                    setText((t) => t + e);
+                    setText((v) => v + e);
                     inputRef.current?.focus();
                   }}
-                  className="text-2xl leading-none"
+                  className="text-xl leading-none"
                 >
                   {e}
                 </button>
@@ -893,21 +1118,35 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
             </div>
           )}
 
-          <div dir="ltr" className="flex h-[62px] items-center gap-1.5 bg-[#4a9fd4] px-2">
+          <div className="ac-composer">
             <button
               type="button"
               onClick={toggleMic}
               disabled={voice.busy || voice.status === "unavailable"}
               aria-label={voice.onMic ? "إنزل من المايك" : "خذ المايك"}
-              className={`relative shrink-0 rounded-full ${voice.onMic ? "bg-green-500/40 ring-4 ring-green-400" : ""} ${
-                voice.status === "unavailable" ? "opacity-40" : ""
-              }`}
+              className={`ac-mic ${voice.status === "unavailable" ? "opacity-40" : ""}`}
             >
-              <MicIcon size={46} live={voice.onMic} off={voice.status === "on" && !voice.onMic} />
+              <MicIcon size={30} live={voice.onMic} off={voice.status === "on" && !voice.onMic} />
             </button>
-            <button type="button" onClick={() => setShowColors((v) => !v)} aria-label="لون الخط" className="shrink-0">
-              <DotsIcon size={44} />
+
+            <button
+              type="button"
+              onClick={() => (video.mine ? video.stop() : video.start())}
+              disabled={video.busy}
+              aria-label={video.mine ? t("stopCamera") : t("startCamera")}
+              className="ac-mic"
+              style={{ opacity: video.mine ? 1 : 0.85 }}
+            >
+              <svg viewBox="0 0 24 24" width="26" height="26" fill={video.mine ? "#e5484d" : "#22405A"}>
+                <path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h6A2.5 2.5 0 0 1 14 6.5v11A2.5 2.5 0 0 1 11.5 20h-6A2.5 2.5 0 0 1 3 17.5z" />
+                <path d="M15.5 10.2 21 7v10l-5.5-3.2z" />
+              </svg>
             </button>
+
+            <button type="button" onClick={() => setShowColors((v) => !v)} aria-label="لون الخط" className="ac-dots">
+              <DotsIcon size={28} />
+            </button>
+
             <input
               ref={inputRef}
               dir="rtl"
@@ -915,22 +1154,32 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
               onChange={(e) => setText(e.target.value)}
               maxLength={500}
               disabled={guestBlocked}
-              placeholder={guestBlocked ? "الدردشة مغلقة للزوار" : "اكتب رسالة"}
-              className="h-11 min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 text-xl font-bold outline-none placeholder:font-bold placeholder:text-gray-400 disabled:bg-gray-200"
+              placeholder={guestBlocked ? t("chatClosedForGuests") : t("typeMessage")}
+              className="ac-input"
               style={{ color }}
             />
-            <button type="button" onClick={() => setShowEmoji((v) => !v)} aria-label="الوجوه" className="shrink-0">
-              <SmileIcon size={44} />
+
+            <button type="button" onClick={() => setShowEmoji((v) => !v)} aria-label="الوجوه" className="ac-smile">
+              <SmileIcon size={30} />
             </button>
-            <button type="submit" disabled={sending || guestBlocked || !text.trim()} aria-label="إرسال" className="shrink-0 disabled:opacity-60">
-              <SendIcon size={46} />
+
+            <button
+              type="submit"
+              disabled={sending || guestBlocked || !text.trim()}
+              aria-label="إرسال"
+              className="ac-send disabled:opacity-60"
+            >
+              <SendIcon size={30} />
             </button>
           </div>
         </form>
       )}
 
       {voice.needAudio && voice.status === "on" && (
-        <button onClick={voice.enableAudio} className="absolute bottom-20 left-1/2 z-30 -translate-x-1/2 rounded-full bg-amber-400 px-4 py-2 font-bold shadow">
+        <button
+          onClick={voice.enableAudio}
+          className="absolute bottom-24 left-1/2 z-30 -translate-x-1/2 rounded-full bg-amber-400 px-4 py-2 font-bold shadow"
+        >
           اضغط لتفعيل الصوت
         </button>
       )}

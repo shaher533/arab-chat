@@ -101,7 +101,14 @@ export default function LoginSheet({
     if (remember) saveName(name);
     setPref("tab", tab);
     setPref("avatar", avatar);
-    onSuccess(res.data as Session);
+    const sess = res.data as Session;
+    // السيرفر هو اللي بيعرف IP والدولة
+    fetch("/api/net", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: sess.token }),
+    }).catch(() => {});
+    onSuccess(sess);
   };
 
   const cancelConnect = () => {
@@ -113,7 +120,7 @@ export default function LoginSheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55">
       <form onSubmit={submit} className="relative w-full max-w-md bg-white pb-3 text-black">
         {/* التبويبات */}
-        <div className="bg-[#c4639a]">
+        <div className="bg-[#CA6D9C]">
           <div className="flex">
             {TABS.map((t) => (
               <button
@@ -124,7 +131,7 @@ export default function LoginSheet({
                   setError("");
                 }}
                 className={`h-11 flex-1 text-xl font-bold ${
-                  tab === t.id ? "bg-[#f1d3e2] text-[#333]" : "bg-[#c4639a] text-[#3a2530]"
+                  tab === t.id ? "bg-[#F3D8E5] text-[#333]" : "bg-[#CA6D9C] text-[#3a2530]"
                 }`}
               >
                 {t.label}
@@ -147,7 +154,7 @@ export default function LoginSheet({
             className="px-2"
             aria-label="اختيار الصورة"
           >
-            <Avatar id={avatar} size={34} />
+            <Avatar id={avatar} className="ac-av-sm" />
           </button>
           <input
             value={username}
@@ -192,7 +199,7 @@ export default function LoginSheet({
                           a === avatar ? "bg-pink-100 ring-1 ring-[#cc709d]" : ""
                         }`}
                       >
-                        <Avatar id={a} size={30} />
+                        <Avatar id={a} className="ac-av-sm" />
                       </button>
                     ))}
                   </div>
@@ -241,7 +248,7 @@ export default function LoginSheet({
           <button
             type="button"
             onClick={() => setRegisterMode((v) => !v)}
-            className="mx-3 mt-2 block text-sm font-bold text-[#c4639a]"
+            className="mx-3 mt-2 block text-sm font-bold text-[#CA6D9C]"
           >
             {registerMode ? "لدي حساب بالفعل" : "ليس لديك حساب؟ سجّل الآن"}
           </button>

@@ -1,0 +1,13 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
+// إطار التطبيق: عرض الموبايل لكل الصفحات، وأوسع للوحة الإدارة
+export default function Shell({ children }: { children: React.ReactNode }) {
+  const wide = usePathname().startsWith("/owner");
+  return (
+    <div className={wide ? "ac-shell !max-w-3xl" : "ac-shell"}>
+      {children}
+    </div>
+  );
+}

@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import AppHeader from "@/components/AppHeader";
 import RoomRow from "@/components/RoomRow";
+import { useI18n } from "@/components/LangProvider";
 import { createClient } from "@/utils/supabase/client";
 import type { Room } from "@/lib/types";
 
 export default function SearchPage() {
+  const { t } = useI18n();
   const [q, setQ] = useState("");
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(false);
@@ -18,7 +20,7 @@ export default function SearchPage() {
       return;
     }
     setLoading(true);
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const { data } = await createClient()
         .from("rooms_with_counts")
         .select("*")
@@ -28,27 +30,29 @@ export default function SearchPage() {
       setRooms((data ?? []) as Room[]);
       setLoading(false);
     }, 300);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [q]);
 
   return (
-    <main className="pb-20">
-      <AppHeader title="بحث" />
+    <main className="ac-page ac-page-pad-nav">
+      <AppHeader title={t("search")} />
       <div className="border-b bg-white p-3">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="ابحث عن غرفة..."
-          className="h-11 w-full rounded-full border border-gray-300 px-4 text-lg outline-none focus:border-[#C86D98]"
+          placeholder={t("searchRoom")}
+          className="h-11 w-full rounded-full border border-gray-300 px-4 text-lg outline-none focus:border-[#CA6D9C]"
         />
       </div>
-      {loading ? (
-        <div className="py-8 text-center text-gray-400">جاري البحث...</div>
-      ) : q.trim().length >= 2 && rooms.length === 0 ? (
-        <div className="py-8 text-center text-gray-400">لا توجد نتائج</div>
-      ) : (
-        rooms.map((r) => <RoomRow key={r.id} room={r} />)
-      )}
+      <div className="ac-list">
+        {loading ? (
+          <div className="py-8 text-center text-gray-400">{t("searching")}</div>
+        ) : q.trim().length >= 2 && rooms.length === 0 ? (
+          <div className="py-8 text-center text-gray-400">{t("noResults")}</div>
+        ) : (
+          rooms.map((r) => <RoomRow key={r.id} room={r} />)
+        )}
+      </div>
     </main>
   );
 }

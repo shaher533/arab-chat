@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عرب شات — معاينة الشكل الجديد</title>
+<link rel="stylesheet" href="igana.css">
+<style>
+  body{ background:#20242B; display:flex; gap:20px; padding:20px; }
+</style>
+</head>
+<body>
+
+<svg class="hidden-svg" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.85 6.05 6.65.9-4.85 4.6 1.2 6.45L12 17.4 6.15 20.5l1.2-6.45L2.5 9.45l6.65-.9z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19c0-3.3 2.9-5.4 6.5-5.4s6.5 2.1 6.5 5.4v1.2H2.5z"/><circle cx="17.5" cy="8.6" r="2.6"/><path d="M16 13.7c3.1-.5 5.5 1.4 5.5 4.2v1.3h-4.2v-1.2c0-1.7-.5-3.1-1.3-4.3z"/></symbol>
+  <symbol id="i-bubble" viewBox="0 0 24 24"><path d="M3 4.5h18v12.2H9.4L4.6 21v-4.3H3z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 2.8l9.6 8.6h-3.2v9.8h-5.1v-6.1h-2.6v6.1H5.6v-9.8H2.4z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.2S3.2 15.7 3.2 9.9A4.9 4.9 0 0112 6.6a4.9 4.9 0 018.8 3.3c0 5.8-8.8 11.3-8.8 11.3z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.4 15.4L21 21" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M3 9.5h4l5-4.2v13.4l-5-4.2H3z"/><path d="M15.2 8.6a4.8 4.8 0 010 6.8M17.9 6.2a8.3 8.3 0 010 11.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.4" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M12 18v3.4" stroke="currentColor" stroke-width="2.1"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2.2 20.8L21.8 12 2.2 3.2l.1 6.9L15 12 2.3 13.9z"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F5C531"/><circle cx="8.4" cy="9.7" r="1.5" fill="#6B4A00"/><circle cx="15.6" cy="9.7" r="1.5" fill="#6B4A00"/><path d="M7.4 14c1.3 2.2 2.8 3.3 4.6 3.3s3.3-1.1 4.6-3.3" fill="none" stroke="#6B4A00" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-burger" viewBox="0 0 24 24"><rect x="3" y="5.2" width="18" height="2.4" rx="1"/><rect x="3" y="10.8" width="18" height="2.4" rx="1"/><rect x="3" y="16.4" width="18" height="2.4" rx="1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.6l5 5L20 6.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9"/><path d="M4.4 21c0-4 3.4-6.6 7.6-6.6s7.6 2.6 7.6 6.6z"/></symbol>
+</svg>
+
+<!-- ===================== شاشة 1: قايمة الغرف ===================== -->
+<div class="phone" id="s1">
+  <div class="rooms-header">
+    <div class="logo"><span class="lat">ArabChat</span><span class="ar">عرب شات</span><span class="dot">.com</span></div>
+  </div>
+
+  <div class="rooms-list" id="rooms"></div>
+
+  <div class="stats-bar">
+    <div class="stat"><span class="num">2271</span><span>مستخدم</span><svg class="ico" width="19" height="19" fill="#7A7A7A"><use href="#i-people"/></svg></div>
+    <div class="stat"><span class="num">219</span><span>غرفة</span><svg class="ico" width="18" height="18" fill="#7A7A7A"><use href="#i-bubble"/></svg></div>
+  </div>
+
+  <div class="tabbar">
+    <a class="tab active"><svg class="ico" width="30" height="30" fill="currentColor"><use href="#i-home"/></svg><span class="lbl">الغرف</span></a>
+    <a class="tab"><svg class="ico" width="30" height="30" fill="currentColor"><use href="#i-heart"/></svg><span class="lbl">المفضلة</span></a>
+    <a class="tab"><svg class="ico" width="29" height="29" color="currentColor"><use href="#i-search"/></svg><span class="lbl">بحث</span></a>
+    <a class="tab"><svg class="ico" width="30" height="30" fill="currentColor"><use href="#i-dots"/></svg><span class="lbl">المزيد</span></a>
+  </div>
+</div>
+
+<!-- ===================== شاشة 2: الغرفة ===================== -->
+<div class="phone" id="s2">
+  <div class="room-header">
+    <div class="room-icons">
+      <svg class="ico" width="27" height="27" fill="#8CC63F"><use href="#i-people"/></svg>
+      <svg class="ico" width="27" height="27" fill="#F5D33F"><use href="#i-bubble"/></svg>
+      <svg class="ico" width="27" height="27" fill="#fff"><use href="#i-burger"/></svg>
+    </div>
+    <div class="room-title-box">
+      <svg class="ico spk" width="24" height="24" fill="#61A9DB"><use href="#i-speaker"/></svg>
+      <div class="t">Rody Unlimited</div>
+    </div>
+  </div>
+
+  <div class="chat-body">
+    <div class="pinned">
+      <div class="rule"></div>
+      أهلاً بيكم في عرب شات — الغرفة الصوتية الأولى<br>
+      المايك مفتوح للجميع، والاحترام شرط<br>
+      اللي يحب يطلع مايك يكتب «مايك» في الشات
+      <div class="rule b"></div>
+    </div>
+    <div class="messages" id="msgs"></div>
+  </div>
+
+  <div class="composer">
+    <button class="csend"><svg class="ico" width="19" height="19" fill="#fff"><use href="#i-plane"/></svg></button>
+    <svg class="ico" width="27" height="27" color="#F5C531" style="fill:#F5C531"><use href="#i-smile"/></svg>
+    <div class="cinput"><span class="ph">اكتب رسالة</span></div>
+    <button class="cbtn"><svg class="ico" width="19" height="19" fill="#fff"><use href="#i-dots"/></svg></button>
+    <button class="cbtn"><svg class="ico" width="19" height="19" fill="#5CD5C2"><use href="#i-mic"/></svg></button>
+  </div>
+</div>
+
+<!-- ===================== شاشة 3: الأعضاء ===================== -->
+<div class="phone" id="s3">
+  <div class="room-header">
+    <div class="room-icons">
+      <svg class="ico" width="27" height="27" fill="#8CC63F"><use href="#i-people"/></svg>
+      <svg class="ico" width="27" height="27" fill="#F5D33F"><use href="#i-bubble"/></svg>
+      <svg class="ico" width="27" height="27" fill="#fff"><use href="#i-burger"/></svg>
+    </div>
+    <div class="room-title-box">
+      <svg class="ico spk" width="24" height="24" fill="#61A9DB"><use href="#i-speaker"/></svg>
+      <div class="t">Rody Unlimited</div>
+    </div>
+  </div>
+
+  <div class="chat-body" style="position:relative;background:#fff">
+    <div class="users-panel" id="users"></div>
+    <div class="chat-sliver" id="sliver"></div>
+  </div>
+
+  <div class="composer">
+    <button class="csend"><svg class="ico" width="19" height="19" fill="#fff"><use href="#i-plane"/></svg></button>
+    <svg class="ico" width="27" height="27" style="fill:#F5C531"><use href="#i-smile"/></svg>
+    <div class="cinput"><span class="ph">اكتب رسالة</span></div>
+    <button class="cbtn"><svg class="ico" width="19" height="19" fill="#fff"><use href="#i-dots"/></svg></button>
+    <button class="cbtn"><svg class="ico" width="19" height="19" fill="#5CD5C2"><use href="#i-mic"/></svg></button>
+  </div>
+  <div class="badge-float">12<svg class="ico" width="18" height="18" color="#fff"><use href="#i-check"/></svg></div>
+</div>
+
+<script>
+const ROOMS = [
+  {n:'مزاج الاخير', c:34, s:'fav', g:false},
+  {n:'جنة الأصدقاء والوفاء', c:28, s:'fav', g:false},
+  {n:'بوابي الظل', c:25, s:'off', g:false},
+  {n:'غير متاح حالياً', c:41, s:'fav', g:true}
+];
+
+const roomsEl = document.getElementById('rooms');
+ROOMS.forEach(r=>{
+  const d=document.createElement('div'); d.className='room-row';
+  const star = r.s==='fav'
+    ? '<svg class="room-star" fill="#F5B300"><use href="#i-star"/></svg>'
+    : '<svg class="room-star" fill="none" stroke="#9AA6B2" stroke-width="1.6"><use href="#i-star"/></svg>';
+  const badge = r.g
+    ? '<div class="room-badge group"><div class="bubble"><svg width="20" height="20" fill="#fff"><use href="#i-people"/></svg></div></div>'
+    : '<div class="room-badge"><div class="bubble"><svg width="21" height="21" fill="#F5B300"><use href="#i-star"/></svg></div></div>';
+  d.innerHTML = badge
+    + '<div class="room-name">'+r.n+'</div>'
+    + '<div class="room-side">'+star+'<span class="room-count">'+r.c+'</span></div>';
+  roomsEl.appendChild(d);
+});
+
+const MSGS = [
+  {n:'سعد',    t:'زرعتها بلح طلع كيوي',            time:'١٢:٢٩:٢٧ ص', c:'#555555', bar:'#111111'},
+  {n:'Avman',  t:'افورا ولكم',                     time:'١٢:٢٩:٣٠ ص', c:'#1414C8', bar:'#AD1416'},
+  {n:'ninaw',  t:'نموت يعني',                      time:'١٢:٢٩:٣٣ ص', c:'#B04FD0', bar:'#E9A224'},
+  {n:'ninaw',  t:'هههههههههههههههههههه',          time:'١٢:٢٩:٣٥ ص', c:'#F040C0', bar:'#E9A224'}
+];
+const msgsEl=document.getElementById('msgs');
+MSGS.forEach(m=>{
+  const d=document.createElement('div'); d.className='msg';
+  d.innerHTML='<div class="stripe" style="background:'+m.bar+'"></div>'
+    +'<div class="msg-avatar"><svg width="17" height="17" fill="#2E9AA8"><use href="#i-person"/></svg></div>'
+    +'<div class="msg-main">'
+    +'<div class="msg-meta"><span class="msg-name">'+m.n+'</span><span class="msg-time">'+m.time+'</span></div>'
+    +'<div class="msg-text" style="color:'+m.c+'">'+m.t+'</div></div>';
+  msgsEl.appendChild(d);
+});
+
+const USERS=[
+  {n:'Rody',          c:'red',    mic:true},
+  {n:'عصبي المزاج',    c:'red',    mic:false},
+  {n:'نحاسة',          c:'orange', mic:false},
+  {n:'ع اللي المزاج',  c:'orange', mic:false},
+  {n:'عابر سبيل',      c:'orange', mic:false},
+  {n:'K i M O',       c:'red',    mic:false},
+  {n:'Ayman',         c:'red',    mic:false},
+  {n:'رحال',          c:'red',    mic:false},
+  {n:'ninaw',         c:'orange', mic:false},
+  {n:'3shre',         c:'orange', mic:false}
+];
+const usersEl=document.getElementById('users');
+USERS.forEach(u=>{
+  const d=document.createElement('div'); d.className='user-row';
+  d.innerHTML='<div class="u-avatar"><svg width="26" height="26" fill="#9AA0A6"><use href="#i-person"/></svg></div>'
+   +'<div class="u-name '+u.c+'">'+u.n+'</div>'
+   +'<div class="u-side">'+(u.mic?'<svg width="22" height="22" fill="#3C3C3C"><use href="#i-mic"/></svg>':'')+'</div>';
+  usersEl.appendChild(d);
+});
+
+const BARS=['#111111','#AD1416','#E9A224','#F040C0','#111111','#AD1416','#E9A224','#F040C0','#111111','#AD1416'];
+const sliverEl=document.getElementById('sliver');
+BARS.forEach(b=>{
+  const d=document.createElement('div'); d.className='sliver-item';
+  d.innerHTML='<div class="bar" style="background:'+b+'"></div>'
+    +'<svg width="19" height="19" fill="#2E9AA8"><use href="#i-person"/></svg>';
+  sliverEl.appendChild(d);
+});
+</script>
+</body>
+</html>

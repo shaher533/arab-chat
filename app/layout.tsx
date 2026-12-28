@@ -1,22 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_Arabic, Lalezar } from "next/font/google";
 import "./globals.css";
 import BottomNav from "@/components/BottomNav";
 import Shell from "@/components/Shell";
-
-const cairo = Noto_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-cairo",
-  display: "swap",
-});
-
-const logo = Lalezar({
-  subsets: ["arabic"],
-  weight: "400",
-  variable: "--font-logo",
-  display: "swap",
-});
+import LangProvider from "@/components/LangProvider";
+import { getLang } from "@/lib/lang-server";
+import { dirOf } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "عرب شات - دردشة صوتية وكتابية",
@@ -26,18 +14,20 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  themeColor: "#C86D98",
+  themeColor: "#CA6D9C",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = getLang();
   return (
-    <html lang="ar" dir="rtl">
-      <body className={`${cairo.variable} ${logo.variable} font-sans antialiased`}>
-        <Shell>
-          {children}
-          <BottomNav />
-        </Shell>
+    <html lang={lang} dir={dirOf(lang)} suppressHydrationWarning>
+      <body className="antialiased">
+        <LangProvider initial={lang}>
+          <Shell>
+            {children}
+            <BottomNav />
+          </Shell>
+        </LangProvider>
       </body>
     </html>
   );

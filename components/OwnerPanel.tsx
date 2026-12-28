@@ -176,6 +176,9 @@ export default function OwnerPanel() {
     <div className="min-h-screen bg-gray-50 pb-10 text-black">
       <header className="sticky top-0 z-20 flex h-14 items-center gap-2 bg-[#C86D98] px-3 text-white shadow">
         <h1 className="flex-1 text-lg font-extrabold">لوحة الإدارة — {ownerName}</h1>
+        <button onClick={() => router.push("/owner/rooms")} className="rounded bg-white/20 px-3 py-1 text-sm font-bold">
+          الغرف والماستر
+        </button>
         <button onClick={() => router.push("/")} className="rounded bg-white/20 px-3 py-1 text-sm font-bold">
           التطبيق
         </button>

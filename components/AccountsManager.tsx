@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { PERMS, ROLE_INFO } from "@/lib/constants";
 import type { Session } from "@/lib/types";
+import Avatar from "./Avatar";
 
 export type Perms = {
   role: string;
@@ -298,7 +299,7 @@ export default function AccountsManager({ session, myPerms }: { session: Session
                   className={`min-w-0 flex-1 text-left ${editable(a) ? "" : "cursor-default"}`}
                 >
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xl">🪪</span>
+                    <Avatar id={null} className="ac-av-xs" />
                     <span dir="auto" className="truncate text-2xl font-bold" style={{ color: info?.color }}>
                       {a.username}
                     </span>

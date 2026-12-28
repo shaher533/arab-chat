@@ -7,9 +7,12 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // خط النظام بتاع كل موبايل — مفيش خط مفروض ولا مستورد
       fontFamily: {
-        sans: ["var(--font-cairo)", "system-ui", "sans-serif"],
-        logo: ["var(--font-logo)", "var(--font-cairo)", "sans-serif"],
+        sans: [
+          "system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Naskh Arabic",
+          "Droid Arabic Naskh", "Noto Sans Arabic", "Helvetica Neue", "Tahoma", "Arial", "sans-serif",
+        ],
       },
     },
   },

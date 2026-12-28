@@ -3,35 +3,23 @@
 import Link from "next/link";
 import type { Room } from "@/lib/types";
 
-// صف الغرفة — مطابق لبرنامج لقانا:
-// يمين: الغرف المميزة دايرة ذهبية فيها فقاعة كلام · الغرف العادية دايرة بمبي فيها رمز شخصين
-// النص: اسم الغرفة — شمال: نجمة (ذهبية لو الغرفة مفعّلة، رمادية لو لأ) + الرقم
+// صف الغرفة — مطابق لشكل لقانا:
+// دايرة دهبي فيها نجمة للغرفة المميزة · دايرة ماڤ فيها رمز أشخاص للغرفة العادية
+// الاسم في النص — النجمة والعدد على الشمال (في العربي)
 export default function RoomRow({ room }: { room: Room }) {
   const featured = !!room.is_vip;
   const rated = (room.stars ?? 0) > 0;
 
   return (
-    <div className="flex h-[46px] items-center border-b border-[#f0f0f0] bg-white px-2">
-      <Link href={`/room/${room.id}`} className="flex min-w-0 flex-1 items-center gap-2">
-        <span
-          aria-hidden
-          className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full ${
-            featured ? "bg-[#e8b21f]" : "bg-[#c2749a]"
-          }`}
-        >
+    <div className="ac-room-row">
+      <Link href={`/room/${room.id}`} className="flex min-w-0 flex-1 items-center gap-1.5">
+        <span aria-hidden className={`ac-room-badge ${featured ? "gold" : "mauve"}`}>
           {featured ? (
-            // فقاعة كلام — الغرفة المميزة
-            <svg viewBox="0 0 24 24" className="h-[19px] w-[19px] text-white" fill="currentColor">
-              <path d="M4 3.5h16a1.2 1.2 0 0 1 1.2 1.2v10.1a1.2 1.2 0 0 1-1.2 1.2H9.7l-4.3 3.5a.6.6 0 0 1-1-.47V4.7A1.2 1.2 0 0 1 4 3.5z" />
-              <g fill="#e8b21f">
-                <circle cx="8.3" cy="9.4" r="1.25" />
-                <circle cx="12" cy="9.4" r="1.25" />
-                <circle cx="15.7" cy="9.4" r="1.25" />
-              </g>
+            <svg viewBox="0 0 24 24" fill="#fff">
+              <path d="M12 2.6l2.9 6.1 6.7.95-4.9 4.65 1.2 6.6L12 17.6l-5.9 3.3 1.2-6.6L2.4 9.65l6.7-.95z" />
             </svg>
           ) : (
-            // رمز شخصين — الغرفة العادية
-            <svg viewBox="0 0 24 24" className="h-[19px] w-[19px] text-white" fill="currentColor">
+            <svg viewBox="0 0 24 24" fill="#fff">
               <circle cx="9" cy="7.6" r="3.1" />
               <path d="M2.8 18.4c0-3.1 2.7-5.1 6.2-5.1s6.2 2 6.2 5.1v.9H2.8v-.9z" />
               <circle cx="17.1" cy="8.4" r="2.4" />
@@ -40,23 +28,20 @@ export default function RoomRow({ room }: { room: Room }) {
           )}
         </span>
 
-        <span className="min-w-0 flex-1 truncate text-center text-[17px] font-extrabold text-[#111]">
-          {room.name}
-        </span>
+        <span className="ac-room-name">{room.name}</span>
 
-        <span className="flex shrink-0 items-center gap-1">
+        <span className="ac-room-side">
           <svg
             viewBox="0 0 24 24"
-            className={`h-[19px] w-[19px] ${rated ? "text-[#f5b301]" : "text-[#c9c9c9]"}`}
-            fill={rated ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth={rated ? 0 : 1.7}
+            className="ac-star"
+            fill={rated ? "#FCBC00" : "none"}
+            stroke={rated ? "#8A5A00" : "#4A5560"}
+            strokeWidth={rated ? 1.2 : 1.6}
+            strokeLinejoin="round"
           >
             <path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.6l6.1-.9L12 3.2z" />
           </svg>
-          <span className="w-[16px] text-center text-[15px] font-bold text-[#111]">
-            {room.online_users}
-          </span>
+          <span className="ac-room-count">{room.online_users}</span>
         </span>
       </Link>
     </div>
