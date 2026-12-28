@@ -1039,7 +1039,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
           <div className="fixed inset-0 z-40 bg-black/45" onClick={() => setPanel("none")} />
           <div className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-[480px] rounded-t-2xl bg-white p-4 text-center">
             <div className="mx-auto mb-2 flex h-20 w-20 items-center justify-center rounded-full bg-[#E4EDF5]">
-              <Avatar id={session.avatar} className="ac-av-lg" />
+              <Avatar id={session.avatar} />
             </div>
             <div className="text-lg font-extrabold">{session.username}</div>
             <div className="mb-3 text-sm font-bold text-gray-500">

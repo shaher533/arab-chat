@@ -54,136 +54,136 @@
   /* ---------- هيدر الغرف ---------- */
   .ac-header{
     flex:0 0 auto; background:var(--ac-pink); color:#fff;
-    padding-top:calc(env(safe-area-inset-top, 0px) + clamp(6px,2.6vw,16.8px));
-    padding-bottom:clamp(6px,2.6vw,16.8px);
-    min-height:clamp(44px,16.5vw,106.4px);
+    padding-top:calc(env(safe-area-inset-top, 0px) + clamp(6px,2.6vw,min(16.8px,12.48px)));
+    padding-bottom:clamp(6px,2.6vw,min(16.8px,12.48px));
+    min-height:clamp(44px,16.5vw,min(106.4px,79.2px));
     display:flex; align-items:center; justify-content:center; position:sticky; top:0; z-index:20;
   }
-  .ac-header.compact{ min-height:clamp(44px,16vw,103.2px); padding-top:0; }
-  .ac-logo{ display:flex; align-items:baseline; gap:clamp(2px,.8vw,5px); direction:ltr; }
-  .ac-logo .lat{ font-size:clamp(7px,2.5vw,16.1px); }
-  .ac-logo .ar{ font-size:clamp(22px,8.3vw,53.5px); font-weight:800; line-height:1; letter-spacing:-.5px; }
-  .ac-logo .dot{ font-size:clamp(7px,2.5vw,16.1px); }
-  .ac-title{ font-size:clamp(15px,5.6vw,36.1px); font-weight:800; max-width:78%; overflow:hidden;
+  .ac-header.compact{ min-height:clamp(44px,16vw,min(103.2px,76.8px)); padding-top:0; }
+  .ac-logo{ display:flex; align-items:baseline; gap:clamp(2px,.8vw,min(5px,3.84px)); direction:ltr; }
+  .ac-logo .lat{ font-size:clamp(7px,2.5vw,min(16.1px,12px)); }
+  .ac-logo .ar{ font-size:clamp(22px,8.3vw,min(53.5px,39.84px)); font-weight:800; line-height:1; letter-spacing:-.5px; }
+  .ac-logo .dot{ font-size:clamp(7px,2.5vw,min(16.1px,12px)); }
+  .ac-title{ font-size:clamp(15px,5.6vw,min(36.1px,26.88px)); font-weight:800; max-width:78%; overflow:hidden;
     text-overflow:ellipsis; white-space:nowrap; }
 
   /* ---------- قايمة الغرف ---------- */
   .ac-list{ flex:1 1 auto; background:var(--ac-list-bg); }
   .ac-room-row{
-    min-height:clamp(34px,11.7vw,75.5px); display:flex; align-items:center;
-    gap:clamp(3px,1.4vw,9.0px); padding-inline:clamp(4px,1.7vw,11.0px);
+    min-height:clamp(34px,11.7vw,min(75.5px,56.16px)); display:flex; align-items:center;
+    gap:clamp(3px,1.4vw,min(9.0px,6.72px)); padding-inline:clamp(4px,1.7vw,min(11.0px,8.16px));
     background:var(--ac-list-bg); border-bottom:1px solid var(--ac-list-line);
   }
   .ac-room-row:last-child{ border-bottom:none; }
-  .ac-room-badge{ flex:0 0 auto; width:clamp(24px,8.3vw,53.5px); height:clamp(24px,8.3vw,53.5px);
+  .ac-room-badge{ flex:0 0 auto; width:clamp(24px,8.3vw,min(53.5px,39.84px)); height:clamp(24px,8.3vw,min(53.5px,39.84px));
     border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
   .ac-room-badge.gold{ background:var(--ac-gold); }
   .ac-room-badge.mauve{ background:var(--ac-mauve); }
   .ac-room-badge svg{ width:56%; height:56%; }
   .ac-room-name{
-    flex:1 1 auto; min-width:0; text-align:center; padding-inline:clamp(2px,1vw,6.5px);
-    font-size:clamp(15px,6.1vw,39.4px); font-weight:800; line-height:1.15; color:var(--ac-ink);
+    flex:1 1 auto; min-width:0; text-align:center; padding-inline:clamp(2px,1vw,min(6.5px,4.8px));
+    font-size:clamp(15px,6.1vw,min(39.4px,29.28px)); font-weight:800; line-height:1.15; color:var(--ac-ink);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  .ac-room-side{ flex:0 0 auto; display:flex; align-items:center; gap:clamp(3px,1.6vw,10.3px);
-    min-width:clamp(38px,13vw,83.9px); }
-  .ac-room-count{ font-size:clamp(12px,4.6vw,29.7px); color:var(--ac-num); line-height:1; font-weight:600; }
-  .ac-star{ width:clamp(16px,6.1vw,39.4px); height:clamp(16px,6.1vw,39.4px); flex:0 0 auto; }
+  .ac-room-side{ flex:0 0 auto; display:flex; align-items:center; gap:clamp(3px,1.6vw,min(10.3px,7.68px));
+    min-width:clamp(38px,13vw,min(83.9px,62.4px)); }
+  .ac-room-count{ font-size:clamp(12px,4.6vw,min(29.7px,22.08px)); color:var(--ac-num); line-height:1; font-weight:600; }
+  .ac-star{ width:clamp(16px,6.1vw,min(39.4px,29.28px)); height:clamp(16px,6.1vw,min(39.4px,29.28px)); flex:0 0 auto; }
 
   /* ---------- شريط الإحصائيات ---------- */
   .ac-stats{
-    flex:0 0 auto; background:var(--ac-stats); min-height:clamp(34px,12.2vw,78.7px);
-    display:flex; align-items:center; justify-content:center; gap:clamp(10px,5vw,32.3px);
-    font-size:clamp(12px,4.4vw,28.4px); color:var(--ac-gray); font-weight:700;
+    flex:0 0 auto; background:var(--ac-stats); min-height:clamp(34px,12.2vw,min(78.7px,58.56px));
+    display:flex; align-items:center; justify-content:center; gap:clamp(10px,5vw,min(32.3px,24px));
+    font-size:clamp(12px,4.4vw,min(28.4px,21.12px)); color:var(--ac-gray); font-weight:700;
   }
-  .ac-stats .stat{ display:flex; align-items:center; gap:clamp(2px,1.2vw,7.7px); }
-  .ac-stats svg{ width:clamp(13px,4.8vw,31.0px); height:clamp(13px,4.8vw,31.0px); }
+  .ac-stats .stat{ display:flex; align-items:center; gap:clamp(2px,1.2vw,min(7.7px,5.76px)); }
+  .ac-stats svg{ width:clamp(13px,4.8vw,min(31.0px,23.04px)); height:clamp(13px,4.8vw,min(31.0px,23.04px)); }
 
   /* ---------- التاب بار ---------- */
   .ac-tabbar{
     flex:0 0 auto; background:var(--ac-pink); display:flex; align-items:stretch;
-    min-height:clamp(52px,19.7vw,127.1px);
-    padding-bottom:calc(clamp(2px,1vw,6.5px) + var(--ac-safe));
+    min-height:clamp(52px,19.7vw,min(127.1px,94.56px));
+    padding-bottom:calc(clamp(2px,1vw,min(6.5px,4.8px)) + var(--ac-safe));
     position:fixed; bottom:0; inset-inline:0; margin-inline:auto; width:100%; max-width:480px; z-index:30;
   }
   .ac-tab{ flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:clamp(1px,.6vw,3.9px); color:rgba(255,255,255,.6); text-decoration:none; }
+    gap:clamp(1px,.6vw,min(3.9px,2.88px)); color:rgba(255,255,255,.6); text-decoration:none; }
   .ac-tab.on{ color:#fff; }
-  .ac-tab svg{ width:clamp(20px,7.2vw,46.4px); height:clamp(20px,7.2vw,46.4px); }
-  .ac-tab-lbl{ font-size:clamp(10px,3.9vw,25.2px); font-weight:800; line-height:1.1; }
+  .ac-tab svg{ width:clamp(20px,7.2vw,min(46.4px,34.56px)); height:clamp(20px,7.2vw,min(46.4px,34.56px)); }
+  .ac-tab-lbl{ font-size:clamp(10px,3.9vw,min(25.2px,18.72px)); font-weight:800; line-height:1.1; }
 
   /* ---------- هيدر الغرفة ---------- */
   .ac-room-header{
     flex:0 0 auto; background:var(--ac-blue); position:relative; z-index:20;
-    padding-top:calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,14.2px));
-    padding-bottom:clamp(5px,2.2vw,14.2px); min-height:clamp(48px,18vw,116.1px);
-    display:flex; direction:ltr; align-items:center; justify-content:space-between; gap:clamp(4px,1.8vw,11.6px);
-    padding-inline:clamp(4px,2vw,12.9px);
-    background-image:linear-gradient(to bottom, var(--ac-blue-top) 0 calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,14.2px)), transparent calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,14.2px)));
+    padding-top:calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,min(14.2px,10.56px)));
+    padding-bottom:clamp(5px,2.2vw,min(14.2px,10.56px)); min-height:clamp(48px,18vw,min(116.1px,86.4px));
+    display:flex; direction:ltr; align-items:center; justify-content:space-between; gap:clamp(4px,1.8vw,min(11.6px,8.64px));
+    padding-inline:clamp(4px,2vw,min(12.9px,9.6px));
+    background-image:linear-gradient(to bottom, var(--ac-blue-top) 0 calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,min(14.2px,10.56px))), transparent calc(env(safe-area-inset-top, 0px) + clamp(5px,2.2vw,min(14.2px,10.56px))));
   }
-  .ac-title-box{ flex:0 1 auto; min-width:0; max-width:64%; min-height:clamp(32px,11vw,71.0px);
-    background:#fff; border-radius:clamp(6px,2.2vw,14.2px); overflow:hidden; display:flex; align-items:stretch; }
-  .ac-title-box .spkbox{ flex:0 0 auto; width:clamp(28px,10.5vw,67.7px); background:var(--ac-blue-box);
+  .ac-title-box{ flex:0 1 auto; min-width:0; max-width:64%; min-height:clamp(32px,11vw,min(71.0px,52.8px));
+    background:#fff; border-radius:clamp(6px,2.2vw,min(14.2px,10.56px)); overflow:hidden; display:flex; align-items:stretch; }
+  .ac-title-box .spkbox{ flex:0 0 auto; width:clamp(28px,10.5vw,min(67.7px,50.4px)); background:var(--ac-blue-box);
     display:flex; align-items:center; justify-content:center; }
-  .ac-title-box .spkbox svg{ width:clamp(17px,6vw,38.7px); height:clamp(17px,6vw,38.7px); }
-  .ac-title-box .t{ flex:1 1 auto; min-width:0; padding-inline:clamp(3px,1.6vw,10.3px);
-    font-size:clamp(13px,5vw,32.3px); font-weight:800; color:#111; display:flex; align-items:center; }
+  .ac-title-box .spkbox svg{ width:clamp(17px,6vw,min(38.7px,28.8px)); height:clamp(17px,6vw,min(38.7px,28.8px)); }
+  .ac-title-box .t{ flex:1 1 auto; min-width:0; padding-inline:clamp(3px,1.6vw,min(10.3px,7.68px));
+    font-size:clamp(13px,5vw,min(32.3px,24px)); font-weight:800; color:#111; display:flex; align-items:center; }
   .ac-title-box .t span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .ac-icons{ flex:0 0 auto; display:flex; align-items:center; gap:clamp(6px,3vw,19.4px); }
+  .ac-icons{ flex:0 0 auto; display:flex; align-items:center; gap:clamp(6px,3vw,min(19.4px,14.4px)); }
   .ac-icons button{ position:relative; display:flex; align-items:center; justify-content:center; }
 
   /* ---------- المثبت + الرسايل ---------- */
   .ac-chat{ flex:1 1 auto; min-height:0; overflow-y:auto; background:#fff; }
-  .ac-pinned{ padding:clamp(4px,1.7vw,11.0px) clamp(6px,2.2vw,14.2px) clamp(5px,2.2vw,14.2px);
-    text-align:center; font-size:clamp(15px,5.8vw,37.4px); line-height:1.6; color:#111; }
-  .ac-rule{ height:1px; background:#111; margin:clamp(1px,.6vw,3.9px) auto; width:88%; }
+  .ac-pinned{ padding:clamp(4px,1.7vw,min(11.0px,8.16px)) clamp(6px,2.2vw,min(14.2px,10.56px)) clamp(5px,2.2vw,min(14.2px,10.56px));
+    text-align:center; font-size:clamp(15px,5.8vw,min(37.4px,27.84px)); line-height:1.6; color:#111; }
+  .ac-rule{ height:1px; background:#111; margin:clamp(1px,.6vw,min(3.9px,2.88px)) auto; width:88%; }
 
   /* ---------- الرسايل: صفوف بعرض الشاشة (مش بابلز) ---------- */
   .ac-msgs-wrap{ position:relative; flex:1 1 auto; min-height:0; overflow-y:auto; background:#fff;
     border-inline-end:4px solid #E01E1E; }
   .ac-msg{ background:#fff; border-bottom:1px solid var(--ac-row-sep); }
   .ac-msg-head{ background:var(--ac-row-sep); display:flex; align-items:center; direction:ltr;
-    gap:clamp(3px,1.2vw,8px); min-height:clamp(26px,6.9vw,44px);
-    padding:clamp(1px,.5vw,3px) clamp(5px,1.7vw,11px); }
-  .ac-msg-head .star{ width:clamp(13px,4.4vw,28px); height:clamp(13px,4.4vw,28px); flex:0 0 auto; }
-  .ac-msg-head .nm{ flex:1 1 auto; min-width:0; font-size:clamp(13px,4.5vw,30px); font-weight:800;
+    gap:clamp(3px,1.2vw,min(8px,5.76px)); min-height:clamp(26px,6.9vw,min(44px,33.12px));
+    padding:clamp(1px,.5vw,min(3px,2.4px)) clamp(5px,1.7vw,min(11px,8.16px)); }
+  .ac-msg-head .star{ width:clamp(13px,4.4vw,min(28px,21.12px)); height:clamp(13px,4.4vw,min(28px,21.12px)); flex:0 0 auto; }
+  .ac-msg-head .nm{ flex:1 1 auto; min-width:0; font-size:clamp(13px,4.5vw,min(30px,21.6px)); font-weight:800;
     color:#111; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ac-msg-head .tm{ flex:0 0 auto; font-size:clamp(9px,3.5vw,22px); color:#4A4A4A; font-weight:700; }
-  .ac-msg-body{ color:var(--ac-msg-text); font-size:clamp(17px,5.9vw,38.1px); font-weight:800; line-height:1.25;
-    padding:clamp(3px,1vw,6px) clamp(5px,1.7vw,11px) clamp(4px,1.1vw,7px);
+  .ac-msg-head .tm{ flex:0 0 auto; font-size:clamp(9px,3.5vw,min(22px,16.8px)); color:#4A4A4A; font-weight:700; }
+  .ac-msg-body{ color:var(--ac-msg-text); font-size:clamp(17px,5.9vw,min(38.1px,28.32px)); font-weight:800; line-height:1.25;
+    padding:clamp(3px,1vw,min(6px,4.8px)) clamp(5px,1.7vw,min(11px,8.16px)) clamp(4px,1.1vw,min(7px,5.28px));
     text-align:start; overflow-wrap:anywhere; white-space:pre-wrap; }
-  .ac-sys{ display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.8vw,11.6px);
-    background:var(--ac-sys-row); border-bottom:1px solid var(--ac-row-sep); padding:clamp(2px,1vw,6.5px) clamp(5px,2.2vw,14.2px);
-    font-size:clamp(11px,4vw,25.8px); font-weight:800; color:#111; }
-  .ac-sys .tm{ font-size:clamp(8px,3vw,19.4px); color:#5f5f5f; font-weight:700; }
+  .ac-sys{ display:flex; align-items:center; justify-content:center; gap:clamp(4px,1.8vw,min(11.6px,8.64px));
+    background:var(--ac-sys-row); border-bottom:1px solid var(--ac-row-sep); padding:clamp(2px,1vw,min(6.5px,4.8px)) clamp(5px,2.2vw,min(14.2px,10.56px));
+    font-size:clamp(11px,4vw,min(25.8px,19.2px)); font-weight:800; color:#111; }
+  .ac-sys .tm{ font-size:clamp(8px,3vw,min(19.4px,14.4px)); color:#5f5f5f; font-weight:700; }
   .ac-sys.warn{ background:#FFF1C9; }
   .ac-sys.vote{ background:#EFE2F7; }
   .ac-sys.leave{ background:#FDE3E3; }
 
   /* ---------- شريط الكتابة ---------- */
   .ac-composer{ flex:0 0 auto; background:var(--ac-blue); display:flex; align-items:center; direction:ltr;
-    gap:clamp(3px,1.4vw,9.0px); padding:clamp(3px,1.4vw,9.0px) clamp(5px,2vw,12.9px);
-    min-height:clamp(34px,12.2vw,78.7px);
-    padding-bottom:calc(clamp(3px,1.4vw,9.0px) + var(--ac-safe)); }
+    gap:clamp(3px,1.4vw,min(9.0px,6.72px)); padding:clamp(3px,1.4vw,min(9.0px,6.72px)) clamp(5px,2vw,min(12.9px,9.6px));
+    min-height:clamp(34px,12.2vw,min(78.7px,58.56px));
+    padding-bottom:calc(clamp(3px,1.4vw,min(9.0px,6.72px)) + var(--ac-safe)); }
   .ac-mic{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:none; border:none; }
-  .ac-mic svg{ width:clamp(22px,8.3vw,53.5px); height:clamp(22px,8.3vw,53.5px); }
+  .ac-mic svg{ width:clamp(22px,8.3vw,min(53.5px,39.84px)); height:clamp(22px,8.3vw,min(53.5px,39.84px)); }
   .ac-dots{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:none; border:none; }
-  .ac-dots svg{ width:clamp(20px,7.4vw,47.7px); height:clamp(20px,7.4vw,47.7px); }
-  .ac-input{ flex:1 1 auto; min-width:0; min-height:clamp(24px,8.6vw,55.5px); background:#fff;
-    border-radius:clamp(6px,2.4vw,15.5px); border:1px solid #c9d6e0; box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
-    padding-inline:clamp(6px,2.4vw,15.5px); font-size:clamp(12px,4.4vw,28.4px); font-weight:700; outline:none;
+  .ac-dots svg{ width:clamp(20px,7.4vw,min(47.7px,35.52px)); height:clamp(20px,7.4vw,min(47.7px,35.52px)); }
+  .ac-input{ flex:1 1 auto; min-width:0; min-height:clamp(24px,8.6vw,min(55.5px,41.28px)); background:#fff;
+    border-radius:clamp(6px,2.4vw,min(15.5px,11.52px)); border:1px solid #c9d6e0; box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+    padding-inline:clamp(6px,2.4vw,min(15.5px,11.52px)); font-size:clamp(12px,4.4vw,min(28.4px,21.12px)); font-weight:700; outline:none;
     text-align:start; }
   .ac-smile{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:none; border:none; }
-  .ac-smile svg{ width:clamp(22px,8.3vw,53.5px); height:clamp(22px,8.3vw,53.5px); }
+  .ac-smile svg{ width:clamp(22px,8.3vw,min(53.5px,39.84px)); height:clamp(22px,8.3vw,min(53.5px,39.84px)); }
   .ac-send{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:none; border:none; }
-  .ac-send svg{ width:clamp(22px,8.3vw,53.5px); height:clamp(22px,8.3vw,53.5px); }
+  .ac-send svg{ width:clamp(22px,8.3vw,min(53.5px,39.84px)); height:clamp(22px,8.3vw,min(53.5px,39.84px)); }
 
   /* ---------- منيو الغرفة (دارك) ---------- */
-  .ac-menu{ position:absolute; top:clamp(46px,17vw,109.7px); inset-inline-end:0; z-index:40;
+  .ac-menu{ position:absolute; top:clamp(46px,17vw,min(109.7px,81.6px)); inset-inline-end:0; z-index:40;
     width:60%; max-width:320px; background:var(--ac-menu-bg); box-shadow:0 2px 10px rgba(0,0,0,.35); }
   .ac-menu button{ display:block; width:100%; text-align:start; background:none; border:none;
     border-bottom:1px solid #454545; color:#fff; font-weight:800;
-    font-size:clamp(13px,4.6vw,29.7px); padding:clamp(10px,4vw,25.8px) clamp(8px,3.2vw,20.6px); }
+    font-size:clamp(13px,4.6vw,min(29.7px,22.08px)); padding:clamp(10px,4vw,min(25.8px,19.2px)) clamp(8px,3.2vw,min(20.6px,15.36px)); }
   .ac-menu button:last-child{ border-bottom:none; }
   .ac-menu button.sel{ background:var(--ac-menu-selected); color:#111; }
 
@@ -192,122 +192,123 @@
   .ac-users-list{ flex:1 1 auto; min-width:0; overflow-y:auto; }
   /* مربع الأفاتار: نفس المقاس في كل مكان (قايمة الأعضاء، البروفايل، شيت الدخول) */
   .ac-av{ flex:0 0 auto; display:flex; align-items:center; justify-content:center;
-    width:clamp(30px,15.6vw,100.6px); height:clamp(30px,15.6vw,100.6px);
-    border-radius:clamp(6px,2.1vw,13.5px); background:var(--ac-avatar-tile);
+    width:clamp(30px,15.6vw,min(100.6px,74.88px)); height:clamp(30px,15.6vw,min(100.6px,74.88px));
+    border-radius:clamp(6px,2.1vw,min(13.5px,10.08px)); background:var(--ac-avatar-tile);
     box-shadow:inset 0 0 0 1px #fff; overflow:hidden; }
   .ac-av img{ width:100%; height:100%; object-fit:cover; display:block; }
   .ac-av.ac-av-photo img{ width:100%; height:100%; object-fit:cover; }
-  .ac-av.ac-av-sm{ width:clamp(26px,11vw,71.0px); height:clamp(26px,11vw,71.0px); }
-  .ac-av.ac-av-xs{ width:clamp(16px,7.6vw,49.0px); height:clamp(16px,7.6vw,49.0px); border-radius:clamp(4px,1.2vw,7px); }
-  .ac-av.ac-av-lg{ width:clamp(46px,21vw,135.5px); height:clamp(46px,21vw,135.5px); }
+  .ac-av.ac-av-sm{ width:clamp(26px,11vw,min(71.0px,52.8px)); height:clamp(26px,11vw,min(71.0px,52.8px)); }
+  .ac-av.ac-av-xs{ width:clamp(16px,7.6vw,min(49.0px,36.48px)); height:clamp(16px,7.6vw,min(49.0px,36.48px)); border-radius:clamp(4px,1.2vw,min(7px,5.76px)); }
+  .ac-av.ac-av-full{ width:100%; height:100%; border-radius:clamp(4px,1.6vw,min(10px,7.68px)); }
+  .ac-av.ac-av-lg{ width:clamp(46px,21vw,min(135.5px,100.8px)); height:clamp(46px,21vw,min(135.5px,100.8px)); }
 
-  .ac-user-row{ width:100%; min-height:clamp(44px,17.4vw,112.3px); display:flex; direction:ltr;
-    align-items:center; gap:clamp(6px,2.2vw,14.2px); padding-inline:clamp(5px,1.7vw,11.0px);
+  .ac-user-row{ width:100%; min-height:clamp(44px,17.4vw,min(112.3px,83.52px)); display:flex; direction:ltr;
+    align-items:center; gap:clamp(6px,2.2vw,min(14.2px,10.56px)); padding-inline:clamp(5px,1.7vw,min(11.0px,8.16px));
     border-bottom:1px solid #DCDCDC; background:#fff; }
   .ac-u-avatar{ flex:0 0 auto; position:relative; display:flex; }
   .ac-u-mic{ position:absolute; left:-3px; bottom:-3px; display:flex; align-items:center;
     justify-content:center; background:#fff; border-radius:50%; padding:1px; }
   .ac-u-main{ flex:0 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start;
-    gap:clamp(1px,.4vw,2.6px); }
-  .ac-u-name{ font-size:clamp(14px,5.6vw,36.1px); font-weight:800; line-height:1.15;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:56vw; }
-  .ac-u-status{ font-size:clamp(11px,4.4vw,28.4px); font-weight:800; color:#7A7A7A;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:56vw; }
-  .ac-u-badge{ flex:0 0 auto; display:flex; align-items:center; margin-inline-start:clamp(2px,.8vw,4px); }
-  .ac-u-line{ display:flex; align-items:center; direction:rtl; gap:clamp(2px,.7vw,4px); max-width:100%; }
-  .ac-sliver{ flex:0 0 auto; width:clamp(22px,8.3vw,53.5px); overflow:hidden; border-inline-start:2px solid #D8D8D8; }
-  .ac-sliver-item{ display:flex; align-items:center; justify-content:center; gap:clamp(1px,.6vw,3.9px);
-    border-bottom:1px solid #ECECEC; padding-block:clamp(1px,.7vw,4.5px); position:relative; }
-  .ac-sliver-item .bar{ position:absolute; inset-block:0; inset-inline-start:0; width:clamp(3px,1.1vw,7.1px); }
+    gap:clamp(1px,.4vw,min(2.6px,1.92px)); }
+  .ac-u-name{ font-size:clamp(14px,5.6vw,min(36.1px,26.88px)); font-weight:800; line-height:1.15;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(56vw,268.8px); }
+  .ac-u-status{ font-size:clamp(11px,4.4vw,min(28.4px,21.12px)); font-weight:800; color:#7A7A7A;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:min(56vw,268.8px); }
+  .ac-u-badge{ flex:0 0 auto; display:flex; align-items:center; margin-inline-start:clamp(2px,.8vw,min(4px,3.84px)); }
+  .ac-u-line{ display:flex; align-items:center; direction:rtl; gap:clamp(2px,.7vw,min(4px,3.36px)); max-width:100%; }
+  .ac-sliver{ flex:0 0 auto; width:clamp(22px,8.3vw,min(53.5px,39.84px)); overflow:hidden; border-inline-start:2px solid #D8D8D8; }
+  .ac-sliver-item{ display:flex; align-items:center; justify-content:center; gap:clamp(1px,.6vw,min(3.9px,2.88px));
+    border-bottom:1px solid #ECECEC; padding-block:clamp(1px,.7vw,min(4.5px,3.36px)); position:relative; }
+  .ac-sliver-item .bar{ position:absolute; inset-block:0; inset-inline-start:0; width:clamp(3px,1.1vw,min(7.1px,5.28px)); }
 
   /* ---------- بادج التيل ---------- */
-  .ac-badge-float{ position:absolute; z-index:30; inset-inline-end:clamp(4px,1.7vw,11.0px);
-    bottom:calc(clamp(44px,13.5vw,87.1px) + var(--ac-safe));
+  .ac-badge-float{ position:absolute; z-index:30; inset-inline-end:clamp(4px,1.7vw,min(11.0px,8.16px));
+    bottom:calc(clamp(44px,13.5vw,min(87.1px,64.8px)) + var(--ac-safe));
     display:flex; align-items:center; gap:2px; background:var(--ac-teal); color:#fff;
-    border:1px solid #46B7A6; border-radius:clamp(4px,1.7vw,11.0px);
-    padding:clamp(2px,1vw,6.5px) clamp(4px,1.7vw,11.0px); font-size:clamp(14px,5.8vw,37.4px); font-weight:800; }
+    border:1px solid #46B7A6; border-radius:clamp(4px,1.7vw,min(11.0px,8.16px));
+    padding:clamp(2px,1vw,min(6.5px,4.8px)) clamp(4px,1.7vw,min(11.0px,8.16px)); font-size:clamp(14px,5.8vw,min(37.4px,27.84px)); font-weight:800; }
 
   /* ---------- الإعدادات ---------- */
-  .ac-set-sec{ padding:clamp(6px,2.4vw,15.5px) clamp(8px,2.8vw,18.1px) clamp(3px,1.2vw,7.7px);
-    font-size:clamp(11px,3.8vw,24.5px); font-weight:800; color:#5E5E5E; background:#F7F7F7;
+  .ac-set-sec{ padding:clamp(6px,2.4vw,min(15.5px,11.52px)) clamp(8px,2.8vw,min(18.1px,13.44px)) clamp(3px,1.2vw,min(7.7px,5.76px));
+    font-size:clamp(11px,3.8vw,min(24.5px,18.24px)); font-weight:800; color:#5E5E5E; background:#F7F7F7;
     border-bottom:1px solid #DDD; }
-  .ac-set-row{ min-height:clamp(36px,12vw,77.4px); display:flex; align-items:center;
-    gap:clamp(6px,2.6vw,16.8px); padding-inline:clamp(8px,2.8vw,18.1px);
+  .ac-set-row{ min-height:clamp(36px,12vw,min(77.4px,57.6px)); display:flex; align-items:center;
+    gap:clamp(6px,2.6vw,min(16.8px,12.48px)); padding-inline:clamp(8px,2.8vw,min(18.1px,13.44px));
     border-bottom:1px solid #E2E2E2; background:#fff; }
   .ac-set-row.on{ background:#F3FBF6; }
-  .ac-lang-code{ flex:0 0 auto; width:clamp(22px,7.4vw,47.7px); height:clamp(17px,5.6vw,36.1px);
+  .ac-lang-code{ flex:0 0 auto; width:clamp(22px,7.4vw,min(47.7px,35.52px)); height:clamp(17px,5.6vw,min(36.1px,26.88px));
     border-radius:5px; background:var(--ac-row-sep); border:1px solid #DADADA; color:#444;
-    font-size:clamp(8px,2.9vw,18.7px); font-weight:800; letter-spacing:.5px;
+    font-size:clamp(8px,2.9vw,min(18.7px,13.92px)); font-weight:800; letter-spacing:.5px;
     display:flex; align-items:center; justify-content:center; }
-  .ac-set-label{ flex:1 1 auto; min-width:0; font-size:clamp(13px,4.8vw,31.0px); font-weight:800;
+  .ac-set-label{ flex:1 1 auto; min-width:0; font-size:clamp(13px,4.8vw,min(31.0px,23.04px)); font-weight:800;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .ac-set-chk{ flex:0 0 auto; color:#2E9E5B; font-weight:800; font-size:clamp(14px,5vw,32.3px);
+  .ac-set-chk{ flex:0 0 auto; color:#2E9E5B; font-weight:800; font-size:clamp(14px,5vw,min(32.3px,24px));
     opacity:0; }
   .ac-set-row.on .ac-set-chk{ opacity:1; }
 
   /* ---------- الفيديو ---------- */
-  .ac-video-strip{ flex:0 0 auto; display:flex; gap:clamp(2px,1vw,6.5px); overflow-x:auto;
-    background:#0f1720; padding:clamp(2px,1vw,6.5px); }
-  .ac-video-tile{ position:relative; flex:0 0 auto; width:clamp(78px,30vw,193.5px);
-    aspect-ratio:3/4; background:#1b2530; border-radius:clamp(4px,1.6vw,10.3px); overflow:hidden; }
+  .ac-video-strip{ flex:0 0 auto; display:flex; gap:clamp(2px,1vw,min(6.5px,4.8px)); overflow-x:auto;
+    background:#0f1720; padding:clamp(2px,1vw,min(6.5px,4.8px)); }
+  .ac-video-tile{ position:relative; flex:0 0 auto; width:clamp(78px,30vw,min(193.5px,144px));
+    aspect-ratio:3/4; background:#1b2530; border-radius:clamp(4px,1.6vw,min(10.3px,7.68px)); overflow:hidden; }
   .ac-video-tile.big{ width:100%; aspect-ratio:4/3; }
   .ac-video-tile video{ width:100%; height:100%; object-fit:cover; }
   .ac-video-tile .vname{ position:absolute; inset-inline:0; bottom:0; padding:1px 4px;
     background:linear-gradient(to top, rgba(0,0,0,.65), transparent);
-    color:#fff; font-size:clamp(8px,3vw,19.4px); font-weight:800; }
+    color:#fff; font-size:clamp(8px,3vw,min(19.4px,14.4px)); font-weight:800; }
   .ac-video-tile .vdot{ position:absolute; inset-block-start:3px; inset-inline-start:3px;
-    width:clamp(6px,2.2vw,14.2px); height:clamp(6px,2.2vw,14.2px); border-radius:50%; background:#e5484d; }
+    width:clamp(6px,2.2vw,min(14.2px,10.56px)); height:clamp(6px,2.2vw,min(14.2px,10.56px)); border-radius:50%; background:#e5484d; }
 }
 
 @layer components{
   .ac-page{ min-height:100dvh; display:flex; flex-direction:column; background:var(--ac-list-bg); }
-  .ac-page-pad{ padding-bottom:calc(clamp(52px,19.7vw,127.1px) + clamp(34px,12.2vw,78.7px) + var(--ac-safe) + 10px); }
-  .ac-page-pad-nav{ padding-bottom:calc(clamp(52px,19.7vw,127.1px) + var(--ac-safe) + 10px); }
+  .ac-page-pad{ padding-bottom:calc(clamp(52px,19.7vw,min(127.1px,94.56px)) + clamp(34px,12.2vw,min(78.7px,58.56px)) + var(--ac-safe) + 10px); }
+  .ac-page-pad-nav{ padding-bottom:calc(clamp(52px,19.7vw,min(127.1px,94.56px)) + var(--ac-safe) + 10px); }
 }
 
 @layer components{
   /* ---------- شاشة الإعدادات (كروت) ---------- */
-  .ac-sec-label{ padding:clamp(8px,3vw,19.4px) clamp(10px,4vw,25.8px) clamp(3px,1.4vw,9.0px);
-    font-size:clamp(14px,5vw,32.3px); font-weight:800; color:#8A8A8A; text-align:start; }
-  .ac-card{ background:#fff; border-radius:clamp(6px,2.4vw,15.5px); margin-inline:clamp(6px,2.4vw,15.5px);
+  .ac-sec-label{ padding:clamp(8px,3vw,min(19.4px,14.4px)) clamp(10px,4vw,min(25.8px,19.2px)) clamp(3px,1.4vw,min(9.0px,6.72px));
+    font-size:clamp(14px,5vw,min(32.3px,24px)); font-weight:800; color:#8A8A8A; text-align:start; }
+  .ac-card{ background:#fff; border-radius:clamp(6px,2.4vw,min(15.5px,11.52px)); margin-inline:clamp(6px,2.4vw,min(15.5px,11.52px));
     box-shadow:0 1px 2px rgba(0,0,0,.06); overflow:hidden; }
-  .ac-card-row{ display:flex; align-items:center; gap:clamp(6px,2.6vw,16.8px);
-    min-height:clamp(38px,13vw,83.9px); padding:clamp(5px,2vw,12.9px) clamp(8px,3.2vw,20.6px);
+  .ac-card-row{ display:flex; align-items:center; gap:clamp(6px,2.6vw,min(16.8px,12.48px));
+    min-height:clamp(38px,13vw,min(83.9px,62.4px)); padding:clamp(5px,2vw,min(12.9px,9.6px)) clamp(8px,3.2vw,min(20.6px,15.36px));
     border-bottom:1px solid #EFEFEF; }
   .ac-card-row:last-child{ border-bottom:none; }
-  .ac-card-label{ flex:1 1 auto; min-width:0; font-size:clamp(14px,5.2vw,33.5px); font-weight:700; color:#222; }
-  .ac-switch{ flex:0 0 auto; width:clamp(38px,13.5vw,87.1px); height:clamp(20px,7.2vw,46.4px);
+  .ac-card-label{ flex:1 1 auto; min-width:0; font-size:clamp(14px,5.2vw,min(33.5px,24.96px)); font-weight:700; color:#222; }
+  .ac-switch{ flex:0 0 auto; width:clamp(38px,13.5vw,min(87.1px,64.8px)); height:clamp(20px,7.2vw,min(46.4px,34.56px));
     border-radius:999px; background:#D9D9D9; position:relative; transition:background .15s; border:none; }
   .ac-switch:after{ content:""; position:absolute; top:50%; transform:translateY(-50%);
-    inset-inline-start:2px; width:clamp(16px,5.8vw,37.4px); height:clamp(16px,5.8vw,37.4px);
+    inset-inline-start:2px; width:clamp(16px,5.8vw,min(37.4px,27.84px)); height:clamp(16px,5.8vw,min(37.4px,27.84px));
     border-radius:50%; background:#8E8E8E; transition:all .15s; }
   .ac-switch.on{ background:#E7C9D8; }
-  .ac-switch.on:after{ background:#A63A6E; inset-inline-start:calc(100% - clamp(16px,5.8vw,37.4px) - 2px); }
-  .ac-radio{ flex:0 0 auto; width:clamp(18px,6.4vw,41.3px); height:clamp(18px,6.4vw,41.3px);
+  .ac-switch.on:after{ background:#A63A6E; inset-inline-start:calc(100% - clamp(16px,5.8vw,min(37.4px,27.84px)) - 2px); }
+  .ac-radio{ flex:0 0 auto; width:clamp(18px,6.4vw,min(41.3px,30.72px)); height:clamp(18px,6.4vw,min(41.3px,30.72px));
     border-radius:50%; border:2px solid #C9C9C9; background:#fff; }
-  .ac-radio.on{ border-color:#A63A6E; box-shadow:inset 0 0 0 clamp(3px,1.2vw,7.7px) #A63A6E; }
+  .ac-radio.on{ border-color:#A63A6E; box-shadow:inset 0 0 0 clamp(3px,1.2vw,min(7.7px,5.76px)) #A63A6E; }
   .ac-range{ width:100%; accent-color:#7A7A7A; }
   .ac-save-bar{ position:fixed; bottom:0; inset-inline:0; margin-inline:auto; width:100%; max-width:480px;
-    background:var(--ac-pink); display:flex; gap:clamp(6px,2.6vw,16.8px);
-    padding:clamp(6px,2.4vw,15.5px) clamp(8px,3vw,19.4px);
-    padding-bottom:calc(clamp(6px,2.4vw,15.5px) + var(--ac-safe)); z-index:30; }
-  .ac-btn{ flex:1 1 0; min-height:clamp(34px,12vw,77.4px); border-radius:clamp(4px,1.6vw,10.3px);
-    background:#B9558A; color:#fff; font-size:clamp(14px,5vw,32.3px); font-weight:800; border:1px solid #A94B7E; }
+    background:var(--ac-pink); display:flex; gap:clamp(6px,2.6vw,min(16.8px,12.48px));
+    padding:clamp(6px,2.4vw,min(15.5px,11.52px)) clamp(8px,3vw,min(19.4px,14.4px));
+    padding-bottom:calc(clamp(6px,2.4vw,min(15.5px,11.52px)) + var(--ac-safe)); z-index:30; }
+  .ac-btn{ flex:1 1 0; min-height:clamp(34px,12vw,min(77.4px,57.6px)); border-radius:clamp(4px,1.6vw,min(10.3px,7.68px));
+    background:#B9558A; color:#fff; font-size:clamp(14px,5vw,min(32.3px,24px)); font-weight:800; border:1px solid #A94B7E; }
   .ac-btn.primary{ background:#A63A6E; border-color:#95325F; }
-  .ac-color-dot{ width:clamp(20px,7.4vw,47.7px); height:clamp(20px,7.4vw,47.7px); border-radius:50%;
+  .ac-color-dot{ width:clamp(20px,7.4vw,min(47.7px,35.52px)); height:clamp(20px,7.4vw,min(47.7px,35.52px)); border-radius:50%;
     background:conic-gradient(#e11,#ee1,#1e1,#1ee,#11e,#e1e,#e11); border:1px solid #ccc; flex:0 0 auto; }
-  .ac-preview{ font-size:clamp(20px,7.4vw,47.7px); font-weight:800; text-align:center;
-    padding:clamp(6px,2.6vw,16.8px) 0; }
+  .ac-preview{ font-size:clamp(20px,7.4vw,min(47.7px,35.52px)); font-weight:800; text-align:center;
+    padding:clamp(6px,2.6vw,min(16.8px,12.48px)) 0; }
 }
 
 @layer components{
   /* ---------- نسجات خلفية الغرفة (للماستر) ---------- */
-  .ac-pat-dots{ background-image:radial-gradient(rgba(0,0,0,.10) 1.4px, transparent 1.5px); background-size:clamp(10px,4vw,25.8px) clamp(10px,4vw,25.8px); }
-  .ac-pat-grid{ background-image:linear-gradient(rgba(0,0,0,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.08) 1px, transparent 1px); background-size:clamp(14px,5.5vw,35.5px) clamp(14px,5.5vw,35.5px); }
-  .ac-pat-stars{ background-image:radial-gradient(circle at 25% 25%, rgba(255,255,255,.55) 2px, transparent 2.5px), radial-gradient(circle at 75% 75%, rgba(255,255,255,.35) 1.6px, transparent 2px); background-size:clamp(18px,7vw,45.2px) clamp(18px,7vw,45.2px); }
-  .ac-pat-hearts{ background-image:radial-gradient(circle at 30% 30%, rgba(255,255,255,.45) 3px, transparent 3.5px); background-size:clamp(16px,6.4vw,41.3px) clamp(16px,6.4vw,41.3px); }
-  .ac-theme-tile{ width:clamp(40px,14vw,90.3px); height:clamp(30px,10vw,64.5px); border-radius:6px; border:2px solid #fff; box-shadow:0 0 0 1px #ccc; }
+  .ac-pat-dots{ background-image:radial-gradient(rgba(0,0,0,.10) 1.4px, transparent 1.5px); background-size:clamp(10px,4vw,min(25.8px,19.2px)) clamp(10px,4vw,min(25.8px,19.2px)); }
+  .ac-pat-grid{ background-image:linear-gradient(rgba(0,0,0,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.08) 1px, transparent 1px); background-size:clamp(14px,5.5vw,min(35.5px,26.4px)) clamp(14px,5.5vw,min(35.5px,26.4px)); }
+  .ac-pat-stars{ background-image:radial-gradient(circle at 25% 25%, rgba(255,255,255,.55) 2px, transparent 2.5px), radial-gradient(circle at 75% 75%, rgba(255,255,255,.35) 1.6px, transparent 2px); background-size:clamp(18px,7vw,min(45.2px,33.6px)) clamp(18px,7vw,min(45.2px,33.6px)); }
+  .ac-pat-hearts{ background-image:radial-gradient(circle at 30% 30%, rgba(255,255,255,.45) 3px, transparent 3.5px); background-size:clamp(16px,6.4vw,min(41.3px,30.72px)) clamp(16px,6.4vw,min(41.3px,30.72px)); }
+  .ac-theme-tile{ width:clamp(40px,14vw,min(90.3px,67.2px)); height:clamp(30px,10vw,min(64.5px,48px)); border-radius:6px; border:2px solid #fff; box-shadow:0 0 0 1px #ccc; }
   .ac-theme-tile.on{ box-shadow:0 0 0 2px #A63A6E; }
-  .ac-swatch{ width:clamp(26px,9vw,58.1px); height:clamp(26px,9vw,58.1px); border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #bbb; }
+  .ac-swatch{ width:clamp(26px,9vw,min(58.1px,43.2px)); height:clamp(26px,9vw,min(58.1px,43.2px)); border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #bbb; }
   .ac-swatch.on{ box-shadow:0 0 0 2px #A63A6E; }
 }

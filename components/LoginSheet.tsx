@@ -6,13 +6,13 @@ import { AVATARS } from "@/lib/constants";
 import { getPref, setPref, getSavedNames, saveName, getDeviceId } from "@/lib/storage";
 import type { Room, Session } from "@/lib/types";
 import Avatar from "./Avatar";
+import AvatarPicker from "./AvatarPicker";
 import { SaveIcon } from "./RoomIcons";
 
 type Tab = "registered" | "member" | "guest";
 type RpcRes = { data: unknown; error: { message: string } | null };
 
-// صور الأفاتار الحقيقية (منسوخة من الفيديو) — مفيش أي رسم بالكود
-const REAL_AVATARS = ["default", "face", "butterfly", "butterfly2", "star"];
+// صور الأفاتار الحقيقية (منسوخة من الفيديو) + إيموجي النظام — الاتنين في AvatarPicker
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "registered", label: "مسجل" },
@@ -47,7 +47,7 @@ export default function LoginSheet({
     const t = getPref("tab") as Tab | null;
     if (t && TABS.some((x) => x.id === t)) setTab(t);
     const a = getPref("avatar");
-    if (a && (AVATARS.includes(a) || REAL_AVATARS.includes(a))) setAvatar(a);
+    if (a) setAvatar(a);
     const saved = getSavedNames();
     setNames(saved);
     if (saved[0]) setUsername(saved[0]);
@@ -203,27 +203,15 @@ export default function LoginSheet({
           )}
         </div>
 
-        {/* شبكة الصور — جوه الشيت تحت خانة الاسم (مش absolute عشان ما تطلعش بره الشيت) */}
+        {/* منتقي الصورة — إيموجي + الأفاتارات الحقيقية، جوه الشيت */}
         {showAvatars && (
-          <div className="mx-3 mt-2 border border-[#e2e2e2] bg-white p-1.5">
-            <div className="grid grid-cols-5 gap-1.5">
-              {REAL_AVATARS.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => {
-                    setAvatar(a);
-                    setShowAvatars(false);
-                  }}
-                  className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded ${
-                    a === avatar ? "ring-2 ring-[#cc709d]" : ""
-                  }`}
-                >
-                  <Avatar id={a} className="ac-av-full" />
-                </button>
-              ))}
-            </div>
-          </div>
+          <AvatarPicker
+            value={avatar}
+            onPick={(v) => {
+              setAvatar(v);
+              setShowAvatars(false);
+            }}
+          />
         )}
 
         {/* كلمة المرور */}

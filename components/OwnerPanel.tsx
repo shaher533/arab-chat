@@ -56,6 +56,8 @@ export default function OwnerPanel() {
   const [tab, setTab] = useState<Tab>("cats");
   const [cats, setCats] = useState<Cat[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
+  // ترتيب الغرف (sort_order) — بنجيبه من جدول rooms نفسه لأن الفيو مش فيه العمود
+  const [order, setOrder] = useState<Record<string, number>>({});
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,12 +68,18 @@ export default function OwnerPanel() {
   }, []);
 
   const loadData = useCallback(async () => {
-    const [c, r] = await Promise.all([
+    const [c, r, o] = await Promise.all([
       supabase.from("categories").select("*").order("sort_order").order("name"),
       supabase.from("rooms_with_counts").select("*").order("name"),
+      supabase.from("rooms").select("id, sort_order"),
     ]);
     setCats((c.data ?? []) as Cat[]);
     setRooms((r.data ?? []) as Room[]);
+    const map: Record<string, number> = {};
+    ((o.data ?? []) as { id: string; sort_order: number | null }[]).forEach((x) => {
+      map[x.id] = x.sort_order ?? 9999;
+    });
+    setOrder(map);
   }, [supabase]);
 
   // استرجاع جلسة المالك
@@ -216,6 +224,7 @@ export default function OwnerPanel() {
           <RoomsTab
             cats={cats}
             rooms={rooms}
+            order={order}
             busy={busy}
             call={call}
             reload={loadData}
@@ -292,6 +301,26 @@ function CatsTab({
     if (await call("admin_delete_category", { p_id: c.id }, "تم الحذف")) await reload();
   };
 
+  // ترتيب الدول: بنبدّل مكان الاتنين ونعيد ترقيم القايمة كلها (10، 20، 30...)
+  const move = async (idx: number, dir: number) => {
+    const j = idx + dir;
+    if (j < 0 || j >= cats.length) return;
+    const list = [...cats];
+    [list[idx], list[j]] = [list[j], list[idx]];
+    for (let i = 0; i < list.length; i++) {
+      const c = list[i];
+      const ok = await call("admin_save_category", {
+        p_id: c.id,
+        p_name: c.name,
+        p_icon_type: c.icon_type,
+        p_flag_code: c.flag_code ?? "",
+        p_sort: (i + 1) * 10,
+      });
+      if (!ok) break;
+    }
+    await reload();
+  };
+
   return (
     <>
       <form onSubmit={save} className="space-y-2 rounded-lg border bg-white p-3">
@@ -353,12 +382,31 @@ function CatsTab({
         </p>
       </form>
 
+      <p className="px-1 text-xs font-bold text-gray-500">
+        رتّب الدول بالأسهم ▲▼ — الترتيب بيتحفظ ويظهر بنفسه لكل المستخدمين في الشاشة الرئيسية وقايمة الأقسام.
+      </p>
       <div className="divide-y rounded-lg border bg-white">
-        {cats.map((c) => (
-          <div key={c.id} className="flex items-center gap-3 p-2">
+        {cats.map((c, i) => (
+          <div key={c.id} className="flex items-center gap-2 p-2">
             <CategoryIcon cat={c} size={36} />
             <span className="flex-1 font-bold">{c.name}</span>
             <span className="text-xs text-gray-400">#{c.sort_order}</span>
+            <button
+              onClick={() => move(i, -1)}
+              disabled={busy || i === 0}
+              aria-label="فوق"
+              className="rounded bg-gray-200 px-2 py-1 text-sm font-bold disabled:opacity-40"
+            >
+              ▲
+            </button>
+            <button
+              onClick={() => move(i, 1)}
+              disabled={busy || i === cats.length - 1}
+              aria-label="تحت"
+              className="rounded bg-gray-200 px-2 py-1 text-sm font-bold disabled:opacity-40"
+            >
+              ▼
+            </button>
             <button
               onClick={() =>
                 setForm({
@@ -388,6 +436,7 @@ function CatsTab({
 function RoomsTab({
   cats,
   rooms,
+  order,
   busy,
   call,
   reload,
@@ -395,6 +444,7 @@ function RoomsTab({
 }: {
   cats: Cat[];
   rooms: Room[];
+  order: Record<string, number>;
   busy: boolean;
   call: Call;
   reload: () => Promise<void>;
@@ -413,8 +463,32 @@ function RoomsTab({
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState(mk());
 
-  const shown = filter ? rooms.filter((r) => r.category_id === filter) : rooms;
+  const sorted = [...rooms].sort(
+    (a, b) =>
+      (order[a.id] ?? 9999) - (order[b.id] ?? 9999) || a.name.localeCompare(b.name, "ar")
+  );
+  const shown = filter ? sorted.filter((r) => r.category_id === filter) : sorted;
   const catName = (id: string) => cats.find((c) => c.id === id)?.name ?? "";
+
+  // مجموعات الغرف لكل قسم (مرتبة) + مكان كل غرفة جوه قسمها
+  const byCat: Record<string, Room[]> = {};
+  sorted.forEach((r) => {
+    if (!byCat[r.category_id]) byCat[r.category_id] = [];
+    byCat[r.category_id].push(r);
+  });
+  const posOf: Record<string, number> = {};
+  Object.keys(byCat).forEach((k) => byCat[k].forEach((r, i) => (posOf[r.id] = i)));
+
+  // ترتيب غرفة لفوق/لتحت جوه قسمها — الترتيب بيتحفظ في Supabase بالـowner_reorder
+  const moveRoom = async (r: Room, dir: number) => {
+    const ids = (byCat[r.category_id] ?? []).map((x) => x.id);
+    const i = ids.indexOf(r.id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    const ok = await call("owner_reorder", { p_kind: "room", p_ids: ids }, "تم حفظ الترتيب");
+    if (ok) await reload();
+  };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -526,10 +600,29 @@ function RoomsTab({
         ))}
       </select>
 
+      <p className="px-1 text-xs font-bold text-gray-500">
+        رتّب الغرف بالأسهم ▲▼ جوه كل دولة. الترتيب بيتحفظ ويظهر لكل المستخدمين في الشاشة الرئيسية وقايمة الدولة.
+      </p>
       <div className="divide-y rounded-lg border bg-white">
         {shown.map((r) => (
           <div key={r.id} className="space-y-1 p-2">
             <div className="flex items-center gap-2">
+              <button
+                onClick={() => moveRoom(r, -1)}
+                disabled={busy || (posOf[r.id] ?? 0) === 0}
+                aria-label="فوق"
+                className="rounded bg-gray-200 px-2 py-1 text-sm font-bold disabled:opacity-40"
+              >
+                ▲
+              </button>
+              <button
+                onClick={() => moveRoom(r, 1)}
+                disabled={busy || (posOf[r.id] ?? 0) >= (byCat[r.category_id]?.length ?? 1) - 1}
+                aria-label="تحت"
+                className="rounded bg-gray-200 px-2 py-1 text-sm font-bold disabled:opacity-40"
+              >
+                ▼
+              </button>
               <span className="flex-1 truncate font-bold">
                 {r.is_vip && "⭐ "}
                 {r.name}

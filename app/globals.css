@@ -201,6 +201,9 @@
   .ac-av.ac-av-xs{ width:clamp(16px,7.6vw,min(49.0px,36.48px)); height:clamp(16px,7.6vw,min(49.0px,36.48px)); border-radius:clamp(4px,1.2vw,min(7px,5.76px)); }
   .ac-av.ac-av-full{ width:100%; height:100%; border-radius:clamp(4px,1.6vw,min(10px,7.68px)); }
   .ac-av.ac-av-lg{ width:clamp(46px,21vw,min(135.5px,100.8px)); height:clamp(46px,21vw,min(135.5px,100.8px)); }
+  /* إيموجي النظام جوه مربع الأفاتار (من شيت اختيار الصورة) */
+  .ac-av.ac-av-emoji{ background:var(--ac-avatar-tile); }
+  .ac-av .ac-av-em{ font-size:clamp(14px,9.5vw,min(45.6px,45.6px)); line-height:1; display:block; }
 
   .ac-user-row{ width:100%; min-height:clamp(44px,17.4vw,min(112.3px,83.52px)); display:flex; direction:ltr;
     align-items:center; gap:clamp(6px,2.2vw,min(14.2px,10.56px)); padding-inline:clamp(5px,1.7vw,min(11.0px,8.16px));
