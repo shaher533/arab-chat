@@ -1,4 +1,5 @@
 "use client";
+// AC_SETTINGS_V1
 // AC_EMOJI_V1
 // AC_MSG_AVATAR_V3
 
@@ -784,7 +785,69 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
         </>
       )}
 
-      {/* إعدادات داخل الغرفة */}
+            {/* إعدادات الغرفة (AC_SETTINGS_V1) */}
+      {panel === "settings" && (
+        <div dir="rtl" className="ac-setpanel">
+          <div className="ac-setpanel-head">
+            <span>الإعدادات</span>
+            <button onClick={() => setPanel("none")}>تم</button>
+          </div>
+
+          <div className="ac-setpanel-body">
+            <div className="ac-set-sec">لون الخط</div>
+            <div className="ac-colors">
+              {TEXT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setColor(c)}
+                  aria-label={c}
+                  className={`ac-color ${c === color ? "on" : ""}`}
+                  style={{ background: c }}
+                />
+              ))}
+            </div>
+
+            <div className="ac-set-sec">أصوات الغرفة</div>
+            <label className="ac-set-line">
+              <input
+                type="checkbox"
+                checked={sound}
+                onChange={(e) => {
+                  setSound(e.target.checked);
+                  setSoundsOn(e.target.checked);
+                }}
+              />
+              <span className="min-w-0 flex-1">دخول / خروج / مايك</span>
+            </label>
+
+            <div className="ac-set-sec">ممنوعون من مراسلتك</div>
+            {blocked.length === 0 ? (
+              <div className="ac-set-note">لا أحد. للمنع: اضغط على اسم المتصل ← منع الرسائل</div>
+            ) : (
+              blocked.map((b) => (
+                <div key={b} className="ac-set-line">
+                  <span dir="auto" className="min-w-0 flex-1 truncate">{b}</span>
+                  <button className="ac-set-btn" onClick={() => togglePmBlock(b, false)}>
+                    السماح
+                  </button>
+                </div>
+              ))
+            )}
+
+            <div className="ac-set-sec">الرتب في الغرفة</div>
+            {["master", "master_f", "s_admin", "admin", "member", "note", "guest"].map((r) => (
+              <div key={r} className="ac-set-line">
+                <span className="ac-rank-dot" style={{ background: ROLE_INFO[r]?.color ?? "#000" }} />
+                <span className="min-w-0 flex-1" style={{ color: ROLE_INFO[r]?.color ?? "#111" }}>
+                  {ROLE_INFO[r]?.label ?? r}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+
       {panel === "settings" && (
         <div className="absolute inset-x-0 top-[68px] z-20 mx-auto w-full max-w-[480px] border-b bg-white p-3 shadow-lg">
           <div className="mb-2 flex items-center justify-between">
@@ -943,7 +1006,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
       {/* الرسائل */}
       {panel !== "users" && (
         <div
-          className={`ac-msgs-wrap ${
+          className={`ac-msgs-wrap ${panel === "settings" ? "hidden" : ""} ${
             theme.pattern && theme.pattern !== "none" ? `ac-pat-${theme.pattern}` : ""
           }`}
           style={theme.chatBg ? { background: theme.chatBg } : undefined}
