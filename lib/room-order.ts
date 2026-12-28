@@ -1,11 +1,22 @@
-// ترتيب الغرف — الترتيب اللي الماستر بيظبطه من لوحة الأونر (عمود sort_order).
-// بنقرأه من الفيو rooms_order (بيتقرأ للزوار) ولو مش موجود بنجرّب جدول rooms.
+// ترتيب الغرف — القاعدة (آخر تعليمات الماستر):
+// ١) الغرف المميزة فوق أي غرفة عادية، دايمًا.
+// ٢) بعد كده الأكثر مشغولية دلوقتي (online_users) فوق — جوه المميزة وجوه العادية بنفس القاعدة.
+// ٣) لو عدد الموجودين متساوي، بيمشي ترتيب الأونر اليدوي (sort_order) اللي بيتحفظ في الفيو rooms_order.
+// ٤) ولو مفيش ترتيب محفوظ، أبجدي بالعربي.
 export type OrderMap = Record<string, number>;
 
-// ترتيب صفوف الغرف: sort_order الأول وبعده أبجدي
-export function applyOrder<T extends { id: string; name: string }>(rows: T[], order: OrderMap): T[] {
+type Sortable = { id: string; name: string; is_vip?: boolean | null; online_users?: number | null };
+
+const isVip = (r: Sortable) => (r.is_vip ? 1 : 0);
+const live = (r: Sortable) => (typeof r.online_users === "number" ? r.online_users : 0);
+
+export function applyOrder<T extends Sortable>(rows: T[], order: OrderMap): T[] {
   return [...rows].sort(
-    (a, b) => (order[a.id] ?? 9999) - (order[b.id] ?? 9999) || a.name.localeCompare(b.name, "ar")
+    (a, b) =>
+      isVip(b) - isVip(a) ||
+      live(b) - live(a) ||
+      (order[a.id] ?? 9999) - (order[b.id] ?? 9999) ||
+      a.name.localeCompare(b.name, "ar")
   );
 }
 
