@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AppHeader from "@/components/AppHeader";
 import RoomRow from "@/components/RoomRow";
 import { useI18n } from "@/components/LangProvider";
@@ -12,6 +12,21 @@ export default function SearchPage() {
   const [q, setQ] = useState("");
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(false);
+  // ترتيب الغرف اللي الماستر ظبطه (sort_order) — بيتحمّل مرة واحدة
+  const ordRef = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    createClient()
+      .from("rooms")
+      .select("id, sort_order")
+      .then(({ data }) => {
+        const map: Record<string, number> = {};
+        ((data ?? []) as { id: string; sort_order: number | null }[]).forEach((r) => {
+          map[r.id] = r.sort_order ?? 9999;
+        });
+        ordRef.current = map;
+      });
+  }, []);
 
   useEffect(() => {
     const term = q.trim().replace(/[%,()]/g, "");
@@ -25,9 +40,13 @@ export default function SearchPage() {
         .from("rooms_with_counts")
         .select("*")
         .ilike("name", `%${term}%`)
-        .order("online_users", { ascending: false })
         .limit(40);
-      setRooms((data ?? []) as Room[]);
+      const ord = ordRef.current;
+      const list = ((data ?? []) as Room[]).sort(
+        (a, b) =>
+          (ord[a.id] ?? 9999) - (ord[b.id] ?? 9999) || a.name.localeCompare(b.name, "ar")
+      );
+      setRooms(list);
       setLoading(false);
     }, 300);
     return () => clearTimeout(timer);

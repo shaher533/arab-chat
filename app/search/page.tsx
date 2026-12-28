@@ -5,6 +5,7 @@ import AppHeader from "@/components/AppHeader";
 import RoomRow from "@/components/RoomRow";
 import { useI18n } from "@/components/LangProvider";
 import { createClient } from "@/utils/supabase/client";
+import { applyOrder, loadRoomOrder } from "@/lib/room-order";
 import type { Room } from "@/lib/types";
 
 export default function SearchPage() {
@@ -16,16 +17,9 @@ export default function SearchPage() {
   const ordRef = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    createClient()
-      .from("rooms")
-      .select("id, sort_order")
-      .then(({ data }) => {
-        const map: Record<string, number> = {};
-        ((data ?? []) as { id: string; sort_order: number | null }[]).forEach((r) => {
-          map[r.id] = r.sort_order ?? 9999;
-        });
-        ordRef.current = map;
-      });
+    loadRoomOrder(createClient()).then((map) => {
+      ordRef.current = map;
+    });
   }, []);
 
   useEffect(() => {
@@ -41,12 +35,7 @@ export default function SearchPage() {
         .select("*")
         .ilike("name", `%${term}%`)
         .limit(40);
-      const ord = ordRef.current;
-      const list = ((data ?? []) as Room[]).sort(
-        (a, b) =>
-          (ord[a.id] ?? 9999) - (ord[b.id] ?? 9999) || a.name.localeCompare(b.name, "ar")
-      );
-      setRooms(list);
+      setRooms(applyOrder((data ?? []) as Room[], ordRef.current));
       setLoading(false);
     }, 300);
     return () => clearTimeout(timer);

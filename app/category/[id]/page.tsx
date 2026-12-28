@@ -6,6 +6,7 @@ import RoomRow from "@/components/RoomRow";
 import TotalsBar from "@/components/TotalsBar";
 import { getLang } from "@/lib/lang-server";
 import { translate } from "@/lib/i18n";
+import { applyOrder, loadRoomOrder } from "@/lib/room-order";
 import type { Category, Room } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -18,20 +19,13 @@ export default async function CategoryPage({ params }: { params: { id: string } 
   const { data: cat } = await supabase.from("category_stats").select("*").eq("id", params.id).maybeSingle();
   if (!cat) notFound();
 
-  const [{ data }, orderRes] = await Promise.all([
+  const [{ data }, order] = await Promise.all([
     supabase.from("rooms_with_counts").select("*").eq("category_id", params.id),
-    supabase.from("rooms").select("id, sort_order"),
+    loadRoomOrder(supabase),
   ]);
 
   // ترتيب الغرف اللي الماستر ظبطه من لوحة الأونر (sort_order) وبعده أبجدي
-  const ord = new Map<string, number>();
-  ((orderRes.data ?? []) as { id: string; sort_order: number | null }[]).forEach((r) => {
-    ord.set(r.id, r.sort_order ?? 9999);
-  });
-  const rooms = ((data ?? []) as Room[]).sort(
-    (a, b) =>
-      (ord.get(a.id) ?? 9999) - (ord.get(b.id) ?? 9999) || a.name.localeCompare(b.name, "ar")
-  );
+  const rooms = applyOrder((data ?? []) as Room[], order);
   const category = cat as Category;
 
   return (

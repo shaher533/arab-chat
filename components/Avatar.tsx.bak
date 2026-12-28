@@ -3,6 +3,9 @@
 // لو القيمة رابط صورة (رفعها المستخدم) بنعرضها هي، وإلا بنختار أقرب صورة جاهزة.
 const DEFAULT_SRC = "/avatars/avatar_default.png";
 
+// إيموجي النظام (اللي بيتحفظ في البروفايل زي 🌸 أو 👧) بيتعرض نص مش صورة
+const EMOJI_RE = /\p{Extended_Pictographic}/u;
+
 const FILES: { [k: string]: string } = {
   default: DEFAULT_SRC,
   face: "/avatars/avatar_face.png",
@@ -39,9 +42,23 @@ export default function Avatar({
   size?: number;
   className?: string;
 }) {
+  const raw = (id || "").trim();
+  const style = size ? { width: size, height: size } : undefined;
+  // إيموجي؟ نعرضه نص جوه المربع
+  if (raw && raw.length <= 16 && EMOJI_RE.test(raw)) {
+    return (
+      <span className={`ac-av ac-av-emoji ${className}`} style={style} aria-hidden="true">
+        <span
+          className="ac-av-em"
+          style={size ? { fontSize: Math.round(size * 0.62) } : undefined}
+        >
+          {raw}
+        </span>
+      </span>
+    );
+  }
   const src = fileFor(id);
   const photo = src.startsWith("http") || src.startsWith("/uploads") || src.startsWith("data:");
-  const style = size ? { width: size, height: size } : undefined;
   return (
     <span
       className={`ac-av${photo ? " ac-av-photo" : ""} ${className}`}

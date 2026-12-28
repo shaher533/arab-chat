@@ -19,8 +19,15 @@ update public.rooms r
  where x.id = r.id
    and r.sort_order = 9999;
 
--- 3) دالة الترتيب: بتاخد توكن المالك ونوع العنصر (room / category)
---    وقايمة المعرّفات بالترتيب الجديد، وبتحفظ sort_order = 10, 20, 30 ...
+-- 3) فيو صغير للقراءة: عشان التطبيق (والزوار) يقدروا يقرأوا الترتيب
+--    من غير ما يحتاجوا صلاحية على جدول rooms نفسه
+create or replace view public.rooms_order as
+  select id, sort_order from public.rooms;
+
+grant select on public.rooms_order to anon, authenticated;
+
+-- 4) دالة الحفظ: توكن المالك + نوع العنصر (room / category) + المعرّفات بالترتيب الجديد
+--    بتحفظ sort_order = 10, 20, 30 ... وبترجع عدد الصفوف
 create or replace function public.owner_reorder(p_token text, p_kind text, p_ids uuid[])
 returns integer
 language plpgsql
@@ -30,10 +37,20 @@ as $fn$
 declare
   i integer := 0;
   v uuid;
-  v_owner text;
+  v_ok boolean := false;
 begin
-  v_owner := public.owner_me(p_token);
-  if v_owner is null then
+  -- تحقق من جلسة المالك بنفس دالة اللوحة (owner_me) وبنفس الشكلين المحتملين
+  begin
+    execute 'select public.owner_me($1) is not null' into v_ok using p_token;
+  exception when others then
+    begin
+      execute 'select count(*) > 0 from public.owner_me($1)' into v_ok using p_token;
+    exception when others then
+      raise exception 'تحقق جلسة المالك فشل: %', sqlerrm;
+    end;
+  end;
+
+  if not coalesce(v_ok, false) then
     raise exception 'انتهت جلسة الدخول';
   end if;
 
@@ -54,5 +71,4 @@ $fn$;
 
 grant execute on function public.owner_reorder(text, text, uuid[]) to anon, authenticated;
 
--- ملاحظة: ترتيب الدول من اللوحة بيمشي على admin_save_category الموجودة أصلاً (مش محتاج حاجة زيادة).
--- لو ظهر خطأ في السطر بتاع public.owner_me ابعتلي نص الخطأ وأنا أظبطه.
+-- ملاحظة: ترتيب الدول كمان بيستخدم owner_reorder، ولو الدالة مش موجودة بيرجع لـ admin_save_category.

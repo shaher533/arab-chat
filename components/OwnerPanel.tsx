@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import CategoryIcon from "./CategoryIcon";
 import { clearOwnerToken, getOwnerToken, setOwnerToken, setSession } from "@/lib/storage";
+import { applyOrder, loadRoomOrder, type OrderMap } from "@/lib/room-order";
 import type { Room, Session } from "@/lib/types";
 
 type Cat = {
@@ -57,7 +58,7 @@ export default function OwnerPanel() {
   const [cats, setCats] = useState<Cat[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   // ترتيب الغرف (sort_order) — بنجيبه من جدول rooms نفسه لأن الفيو مش فيه العمود
-  const [order, setOrder] = useState<Record<string, number>>({});
+  const [order, setOrder] = useState<OrderMap>({});
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -68,17 +69,13 @@ export default function OwnerPanel() {
   }, []);
 
   const loadData = useCallback(async () => {
-    const [c, r, o] = await Promise.all([
+    const [c, r, map] = await Promise.all([
       supabase.from("categories").select("*").order("sort_order").order("name"),
       supabase.from("rooms_with_counts").select("*").order("name"),
-      supabase.from("rooms").select("id, sort_order"),
+      loadRoomOrder(supabase),
     ]);
     setCats((c.data ?? []) as Cat[]);
     setRooms((r.data ?? []) as Room[]);
-    const map: Record<string, number> = {};
-    ((o.data ?? []) as { id: string; sort_order: number | null }[]).forEach((x) => {
-      map[x.id] = x.sort_order ?? 9999;
-    });
     setOrder(map);
   }, [supabase]);
 
@@ -302,21 +299,26 @@ function CatsTab({
   };
 
   // ترتيب الدول: بنبدّل مكان الاتنين ونعيد ترقيم القايمة كلها (10، 20، 30...)
+  // الطريقة الأساسية owner_reorder، ولو مش موجودة في الداتابيز بنرجع لـ admin_save_category
   const move = async (idx: number, dir: number) => {
     const j = idx + dir;
     if (j < 0 || j >= cats.length) return;
     const list = [...cats];
     [list[idx], list[j]] = [list[j], list[idx]];
-    for (let i = 0; i < list.length; i++) {
-      const c = list[i];
-      const ok = await call("admin_save_category", {
-        p_id: c.id,
-        p_name: c.name,
-        p_icon_type: c.icon_type,
-        p_flag_code: c.flag_code ?? "",
-        p_sort: (i + 1) * 10,
-      });
-      if (!ok) break;
+    const ids = list.map((c) => c.id);
+    const ok = await call("owner_reorder", { p_kind: "category", p_ids: ids }, "تم حفظ الترتيب");
+    if (!ok) {
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        const done = await call("admin_save_category", {
+          p_id: c.id,
+          p_name: c.name,
+          p_icon_type: c.icon_type,
+          p_flag_code: c.flag_code ?? "",
+          p_sort: (i + 1) * 10,
+        });
+        if (!done) break;
+      }
     }
     await reload();
   };
@@ -444,7 +446,7 @@ function RoomsTab({
 }: {
   cats: Cat[];
   rooms: Room[];
-  order: Record<string, number>;
+  order: OrderMap;
   busy: boolean;
   call: Call;
   reload: () => Promise<void>;
@@ -463,10 +465,7 @@ function RoomsTab({
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState(mk());
 
-  const sorted = [...rooms].sort(
-    (a, b) =>
-      (order[a.id] ?? 9999) - (order[b.id] ?? 9999) || a.name.localeCompare(b.name, "ar")
-  );
+  const sorted = applyOrder(rooms, order);
   const shown = filter ? sorted.filter((r) => r.category_id === filter) : sorted;
   const catName = (id: string) => cats.find((c) => c.id === id)?.name ?? "";
 
@@ -603,6 +602,11 @@ function RoomsTab({
       <p className="px-1 text-xs font-bold text-gray-500">
         رتّب الغرف بالأسهم ▲▼ جوه كل دولة. الترتيب بيتحفظ ويظهر لكل المستخدمين في الشاشة الرئيسية وقايمة الدولة.
       </p>
+      {rooms.length > 0 && Object.keys(order).length === 0 && (
+        <p className="rounded bg-red-50 p-2 text-xs font-bold text-red-600">
+          عمود الترتيب مش موجود في الداتابيز — شغّل ملف supabase/order.sql في Supabase (SQL Editor) وبعدها اعمل refresh.
+        </p>
+      )}
       <div className="divide-y rounded-lg border bg-white">
         {shown.map((r) => (
           <div key={r.id} className="space-y-1 p-2">
