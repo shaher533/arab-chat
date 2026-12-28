@@ -9,6 +9,7 @@ export const TEXT_COLORS = [
 
 // ألوان الرتب مطابقة لشاشة "حد الحسابات" في لقانا
 export const ROLE_INFO: Record<string, { label: string; color: string }> = {
+  note: { label: "نوت", color: "#F09010" },
   master: { label: "ماستر", color: "#cc0000" },
   master_f: { label: "ماستر (بنت)", color: "#d81b60" },
   s_admin: { label: "سوبر أدمن", color: "#1b8f00" },
@@ -19,7 +20,7 @@ export const ROLE_INFO: Record<string, { label: string; color: string }> = {
 };
 
 // الرتب التي تظهر أسماؤها بلون خاص
-export const COLORED_ROLES = ["master", "master_f", "s_admin", "admin", "member"];
+export const COLORED_ROLES = ["master", "master_f", "s_admin", "admin", "member", "note"];
 
 // كل الصلاحيات (المفاتيح تطابق دوال Supabase)
 export const PERMS: { key: string; label: string; icon: string }[] = [
@@ -40,4 +41,4 @@ export const PERMS: { key: string; label: string; icon: string }[] = [
   { key: "sup_reports", label: "تقارير المشرفين", icon: "☰" },
 ];
 
-export const STAFF_ROLES = ["master", "master_f", "s_admin", "admin"];
+export const STAFF_ROLES = ["master", "master_f", "s_admin", "admin", "note"];
