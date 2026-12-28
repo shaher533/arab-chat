@@ -378,3 +378,53 @@
   flex: 1 1 auto; min-width: 0; font-weight: 800; color: #000;
   font-size: clamp(18px,6.6vw,29px); line-height: 1.3; overflow-wrap: anywhere;
 }
+
+/* AC_MEMBERS_FIX_V1 */
+
+/* ============================================================
+   قايمة الموجودين: صفوف مضغوطة تحت بعض + أفاتار صغير
+   ============================================================ */
+
+/* القايمة نفسها: عمود واحد بيتمرر */
+.ac-users{ display: flex !important; flex-direction: row !important; flex-wrap: wrap;
+  align-items: stretch; overflow: hidden; background: #fff; }
+.ac-users > .ac-users-list{ flex: 1 1 auto !important; min-width: 0; display: block !important;
+  width: 100%; overflow-y: auto; }
+.ac-users > .ac-user-row{ flex: 0 0 100% !important; }
+
+/* صف العضو: ارتفاع صغير وعناصر متوسطة */
+.ac-user-row{
+  width: 100% !important;
+  min-height: clamp(40px, 12.6vw, 52px) !important;
+  padding: clamp(3px, 1.2vw, 6px) clamp(6px, 2.2vw, 10px) !important;
+  gap: clamp(6px, 2.2vw, 10px) !important;
+}
+
+/* الأفاتار جوه الصف */
+.ac-user-row .ac-av,
+.ac-user-row .ac-av-img{
+  width: clamp(26px, 9.6vw, 38px) !important;
+  height: clamp(26px, 9.6vw, 38px) !important;
+}
+.ac-user-row .ac-u-avatar{
+  width: auto !important; height: auto !important;
+  background: transparent !important; border: none !important; padding: 0 !important;
+}
+
+/* الاسم بحجم عادي */
+.ac-user-row .ac-u-name{
+  font-size: clamp(13px, 4.7vw, 19px) !important;
+  max-width: 100% !important;
+  line-height: 1.2 !important;
+}
+
+/* الشريط الجانبي الرفيع: أفاتار أصغر */
+.ac-sliver .ac-av,
+.ac-sliver .ac-av-img{
+  width: clamp(16px, 5.6vw, 24px) !important;
+  height: clamp(16px, 5.6vw, 24px) !important;
+}
+.ac-sliver-item{ min-height: clamp(22px, 7.6vw, 32px) !important; }
+
+/* بادج العدد الأخضر اللي كان واقف فوق القايمة */
+.ac-badge-float{ display: none !important; }
