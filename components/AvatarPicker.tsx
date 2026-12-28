@@ -2,19 +2,16 @@
 
 import Avatar from "./Avatar";
 
-// صور الأفاتار الحقيقية (منسوخة من فيديو لقانا)
-export const REAL_AVATARS = ["default", "face", "butterfly", "butterfly2", "star"];
-
-// إيموجي النظام — بنفس ترتيب شيت لقانا: إيموجي الأول وبعدين الوشوش
+// صفوف الإيموجي (ورد/قلوب/تاج/حيوانات) — إيموجي النظام زي ما هي
 export const EMOJI_AVATARS: string[] = [
   "🌸", "❤️", "💖", "⭐", "👑", "👽", "🐷", "🧐", "💍",
   "💎", "💀", "🎵", "🐰", "☕", "🍵", "🦋", "🐱", "🌹",
-  "👧", "👦", "🧒", "👩", "👱‍♀️", "👨", "👩‍🦰", "👦‍🦱", "👧",
-  "🧕", "🧕", "👦", "👨", "👦", "👳‍♂️", "🧕", "🧕", "🧕",
-  "👵", "👴", "👴", "👨‍🦳", "🕶️", "🧔", "👨‍🦱", "👨‍🎤", "👩‍🦱",
 ];
 
-// شيت اختيار الصورة: ٩ أعمدة، scroll جوه الشيت، والاختيار بيقفل الشيت
+// الوجوه: ٢٧ صورة مقصوصة من شيت لقانا نفسه (public/avatars/p_01..p_27)
+export const FACE_AVATARS: string[] = Array.from({ length: 27 }, (_, i) => `p${i + 1}`);
+
+// شيت اختيار الصورة: ٩ أعمدة (٥ صفوف زي لقانا)، scroll جوه الشيت، والاختيار بيقفل الشيت
 export default function AvatarPicker({
   value,
   onPick,
@@ -41,7 +38,7 @@ export default function AvatarPicker({
             <span>{e}</span>
           </button>
         ))}
-        {REAL_AVATARS.map((a) => (
+        {FACE_AVATARS.map((a) => (
           <button
             key={a}
             type="button"

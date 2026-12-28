@@ -15,6 +15,12 @@ const FILES: { [k: string]: string } = {
   star: "/avatars/avatar_star.png",
 };
 
+// وجوه شيت لقانا المقصوصة (p1..p27) — صور حقيقية من نفس الشيت
+const FACE_COUNT = 27;
+for (let i = 1; i <= FACE_COUNT; i++) {
+  FILES["p" + i] = "/avatars/p_" + String(i).padStart(2, "0") + ".png";
+}
+
 const CYCLE = [FILES.default, FILES.face, FILES.butterfly, FILES.butterfly2, FILES.star];
 
 function fileFor(id?: string | null): string {
@@ -22,6 +28,7 @@ function fileFor(id?: string | null): string {
   if (!v) return DEFAULT_SRC;
   if (v.startsWith("http") || v.startsWith("/") || v.startsWith("data:")) return v;
   const low = v.toLowerCase();
+  if (FILES[low]) return FILES[low];
   if (v.includes("🐵") || v.includes("🐒") || low === "monkey") return FILES.monkey;
   if (v.includes("🦋") || low === "butterfly") return FILES.butterfly;
   if (low === "butterfly2") return FILES.butterfly2;

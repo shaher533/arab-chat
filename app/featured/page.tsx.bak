@@ -4,6 +4,7 @@ import AutoRefresh from "@/components/AutoRefresh";
 import RoomRow from "@/components/RoomRow";
 import { getLang } from "@/lib/lang-server";
 import { translate } from "@/lib/i18n";
+import { applyOrder, loadRoomOrder } from "@/lib/room-order";
 import type { Room } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,19 +14,12 @@ export default async function FeaturedPage() {
   const lang = getLang();
   const t = (k: string) => translate(lang, k);
   const supabase = createClient();
-  const [roomsRes, orderRes] = await Promise.all([
+  const [roomsRes, order] = await Promise.all([
     supabase.from("rooms_with_counts").select("*").eq("is_vip", true).limit(200),
-    supabase.from("rooms").select("id, sort_order"),
+    loadRoomOrder(supabase),
   ]);
 
-  const ord = new Map<string, number>();
-  ((orderRes.data ?? []) as { id: string; sort_order: number | null }[]).forEach((r) => {
-    ord.set(r.id, r.sort_order ?? 9999);
-  });
-  const rooms = ((roomsRes.data ?? []) as Room[]).sort(
-    (a, b) =>
-      (ord.get(a.id) ?? 9999) - (ord.get(b.id) ?? 9999) || a.name.localeCompare(b.name, "ar")
-  );
+  const rooms = applyOrder((roomsRes.data ?? []) as Room[], order);
 
   return (
     <main className="ac-page ac-page-pad-nav">
