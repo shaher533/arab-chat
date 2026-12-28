@@ -11,6 +11,8 @@ export type MsgSettings = {
   phoneStatus: boolean;  // تحويل الحالة لـ هاتف أثناء المكالمات
   phoneDropMic: boolean; // عند وجود مكالمة هاتفية اسحب مني المايك
   oldText: boolean;      // استخدام تصميم النص القديم
+  notifSound: boolean;   // الغاء التنبيهات الصوتية
+  notifWhileMuted: boolean; // الغاء التنبيهات الصوتية أثناء المحدث
 };
 
 export const DEFAULT_SETTINGS: MsgSettings = {
@@ -21,6 +23,8 @@ export const DEFAULT_SETTINGS: MsgSettings = {
   phoneStatus: false,
   phoneDropMic: false,
   oldText: false,
+  notifSound: false,
+  notifWhileMuted: false,
 };
 
 export function loadSettings(): MsgSettings {

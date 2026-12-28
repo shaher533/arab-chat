@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/utils/supabase/client";
 import { AVATARS } from "@/lib/constants";
-import { CLASSIC_AVATARS, PRO_AVATARS } from "@/lib/avatars";
 import { getPref, setPref, getSavedNames, saveName, getDeviceId } from "@/lib/storage";
 import type { Room, Session } from "@/lib/types";
 import Avatar from "./Avatar";
@@ -11,6 +10,9 @@ import { SaveIcon } from "./RoomIcons";
 
 type Tab = "registered" | "member" | "guest";
 type RpcRes = { data: unknown; error: { message: string } | null };
+
+// صور الأفاتار الحقيقية (منسوخة من الفيديو) — مفيش أي رسم بالكود
+const REAL_AVATARS = ["default", "face", "butterfly", "butterfly2", "star"];
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "registered", label: "مسجل" },
@@ -45,7 +47,7 @@ export default function LoginSheet({
     const t = getPref("tab") as Tab | null;
     if (t && TABS.some((x) => x.id === t)) setTab(t);
     const a = getPref("avatar");
-    if (a && AVATARS.includes(a)) setAvatar(a);
+    if (a && (AVATARS.includes(a) || REAL_AVATARS.includes(a))) setAvatar(a);
     const saved = getSavedNames();
     setNames(saved);
     if (saved[0]) setUsername(saved[0]);
@@ -143,7 +145,7 @@ export default function LoginSheet({
         {/* الاسم */}
         <div
           dir="ltr"
-          className="relative mx-3 mt-4 flex h-12 items-center border border-[#e2e2e2] bg-white"
+          className="relative mx-3 mt-3 flex h-11 items-center border border-[#e2e2e2] bg-white"
         >
           <button
             type="button"
@@ -154,7 +156,7 @@ export default function LoginSheet({
             className="px-2"
             aria-label="اختيار الصورة"
           >
-            <Avatar id={avatar} className="ac-av-sm" />
+            <Avatar id={avatar} size={30} />
           </button>
           <input
             value={username}
@@ -179,32 +181,24 @@ export default function LoginSheet({
           </button>
 
           {showAvatars && (
-            <div className="absolute bottom-full left-2 z-10 mb-1 max-h-[300px] w-[92%] overflow-y-auto border border-gray-300 bg-white p-1.5 shadow-lg">
-              {[
-                { title: "فخمة", list: PRO_AVATARS },
-                { title: "كلاسيك", list: CLASSIC_AVATARS },
-              ].map((sec) => (
-                <div key={sec.title} className="mb-1">
-                  <div className="px-1 pb-0.5 text-xs font-bold text-[#cc709d]">{sec.title}</div>
-                  <div className="grid grid-cols-9 gap-x-0.5 gap-y-1">
-                    {sec.list.map((a) => (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => {
-                          setAvatar(a);
-                          setShowAvatars(false);
-                        }}
-                        className={`flex aspect-square items-center justify-center rounded ${
-                          a === avatar ? "bg-pink-100 ring-1 ring-[#cc709d]" : ""
-                        }`}
-                      >
-                        <Avatar id={a} className="ac-av-sm" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+            <div className="absolute bottom-full left-1/2 z-10 mb-1 w-[calc(100%-1rem)] max-w-full -translate-x-1/2 overflow-x-hidden overflow-y-auto border border-gray-300 bg-white p-1.5 shadow-lg">
+              <div className="grid grid-cols-5 gap-1.5">
+                {REAL_AVATARS.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => {
+                      setAvatar(a);
+                      setShowAvatars(false);
+                    }}
+                    className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded ${
+                      a === avatar ? "ring-2 ring-[#cc709d]" : ""
+                    }`}
+                  >
+                    <Avatar id={a} className="ac-av-full" />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

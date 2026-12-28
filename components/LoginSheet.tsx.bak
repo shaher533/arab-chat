@@ -101,7 +101,14 @@ export default function LoginSheet({
     if (remember) saveName(name);
     setPref("tab", tab);
     setPref("avatar", avatar);
-    onSuccess(res.data as Session);
+    const sess = res.data as Session;
+    // السيرفر هو اللي بيعرف IP والدولة
+    fetch("/api/net", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: sess.token }),
+    }).catch(() => {});
+    onSuccess(sess);
   };
 
   const cancelConnect = () => {
@@ -147,7 +154,7 @@ export default function LoginSheet({
             className="px-2"
             aria-label="اختيار الصورة"
           >
-            <Avatar id={avatar} size={34} />
+            <Avatar id={avatar} className="ac-av-sm" />
           </button>
           <input
             value={username}
@@ -192,7 +199,7 @@ export default function LoginSheet({
                           a === avatar ? "bg-pink-100 ring-1 ring-[#cc709d]" : ""
                         }`}
                       >
-                        <Avatar id={a} size={30} />
+                        <Avatar id={a} className="ac-av-sm" />
                       </button>
                     ))}
                   </div>

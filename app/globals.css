@@ -199,6 +199,7 @@
   .ac-av.ac-av-photo img{ width:100%; height:100%; object-fit:cover; }
   .ac-av.ac-av-sm{ width:clamp(26px,11vw,71.0px); height:clamp(26px,11vw,71.0px); }
   .ac-av.ac-av-xs{ width:clamp(16px,7.6vw,49.0px); height:clamp(16px,7.6vw,49.0px); border-radius:clamp(4px,1.2vw,7px); }
+  .ac-av.ac-av-full{ width:100%; height:100%; border-radius:clamp(4px,1.6vw,10px); }
   .ac-av.ac-av-lg{ width:clamp(46px,21vw,135.5px); height:clamp(46px,21vw,135.5px); }
 
   .ac-user-row{ width:100%; min-height:clamp(44px,17.4vw,112.3px); display:flex; direction:ltr;

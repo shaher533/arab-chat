@@ -5,10 +5,14 @@ const DEFAULT_SRC = "/avatars/avatar_default.png";
 
 const FILES: { [k: string]: string } = {
   default: DEFAULT_SRC,
-  monkey: "/avatars/avatar_monkey.png",
+  face: "/avatars/avatar_face.png",
+  monkey: "/avatars/avatar_face.png",
   butterfly: "/avatars/avatar_butterfly.png",
+  butterfly2: "/avatars/avatar_butterfly2.png",
   star: "/avatars/avatar_star.png",
 };
+
+const CYCLE = [FILES.default, FILES.face, FILES.butterfly, FILES.butterfly2, FILES.star];
 
 function fileFor(id?: string | null): string {
   const v = (id || "").trim();
@@ -17,7 +21,12 @@ function fileFor(id?: string | null): string {
   const low = v.toLowerCase();
   if (v.includes("🐵") || v.includes("🐒") || low === "monkey") return FILES.monkey;
   if (v.includes("🦋") || low === "butterfly") return FILES.butterfly;
+  if (low === "butterfly2") return FILES.butterfly2;
+  if (low === "face" || v.includes("🙂")) return FILES.face;
   if (v.includes("⭐") || v.includes("🌟") || low === "star") return FILES.star;
+  // معرّفات قديمة a0..a44 / b0..b17 -> صور حقيقية بالتناوب
+  const m = /^([ab])(\d{1,2})$/.exec(low);
+  if (m) return CYCLE[parseInt(m[2], 10) % CYCLE.length];
   return DEFAULT_SRC;
 }
 

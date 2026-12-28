@@ -141,6 +141,32 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      <div className="ac-sec-label">الإشعارات</div>
+      <div className="ac-card">
+        <div className="ac-card-row">
+          <span className="ac-card-label" style={{ textAlign: "start" }}>
+            الغاء التنبيهات الصوتية
+          </span>
+          <button
+            type="button"
+            className={`ac-switch ${s.notifSound ? "on" : ""}`}
+            onClick={() => set("notifSound", !s.notifSound)}
+            aria-label="notif sound"
+          />
+        </div>
+        <div className="ac-card-row">
+          <span className="ac-card-label" style={{ textAlign: "start" }}>
+            الغاء التنبيهات الصوتية أثناء المحدث
+          </span>
+          <button
+            type="button"
+            className={`ac-switch ${s.notifWhileMuted ? "on" : ""}`}
+            onClick={() => set("notifWhileMuted", !s.notifWhileMuted)}
+            aria-label="notif while muted"
+          />
+        </div>
+      </div>
+
       <div className="ac-sec-label">{t("language")}</div>
       <div className="ac-card">
         {LANGS.map((l) => (

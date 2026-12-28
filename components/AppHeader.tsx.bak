@@ -1,21 +1,28 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useI18n } from "./LangProvider";
+import { runBack } from "@/lib/back";
 
 export default function AppHeader({ title, backHref }: { title?: string; backHref?: string }) {
   const { t } = useI18n();
+  const router = useRouter();
+  const goBack = () => {
+    if (runBack()) return; // فيه بانل/شيت مفتوح → يتقفل الأول
+    if (window.history.length > 1) router.back();
+    else if (backHref) router.push(backHref);
+  };
   return (
     <header className="ac-header">
       {backHref && (
-        <Link
-          href={backHref}
+        <button
+          onClick={goBack}
           aria-label={t("back")}
-          className="absolute inset-inline-start-2 top-1/2 -translate-y-1/2 px-3 text-3xl leading-none"
-          style={{ insetInlineStart: 8, top: "50%", transform: "translateY(-50%)" }}
+          className="absolute top-1/2 px-3 text-3xl leading-none"
+          style={{ insetInlineStart: 8, transform: "translateY(-50%)" }}
         >
           ‹
-        </Link>
+        </button>
       )}
       {title ? (
         <h1 className="ac-title">{title}</h1>

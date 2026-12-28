@@ -1,14 +1,19 @@
 // قاموس لغات التطبيق: عربي / إنجليزي / فرنساوي
-export type Lang = "ar" | "en" | "fr";
+
+export type Lang = "ar" | "en" | "fr" | "de" | "tr" | "ru" | "id";
 
 export const LANGS: { code: Lang; label: string; short: string; dir: "rtl" | "ltr" }[] = [
-  { code: "ar", label: "العربية", short: "AR", dir: "rtl" },
   { code: "en", label: "English", short: "EN", dir: "ltr" },
+  { code: "ar", label: "العربية", short: "AR", dir: "rtl" },
   { code: "fr", label: "Français", short: "FR", dir: "ltr" },
+  { code: "de", label: "Deutsch", short: "DE", dir: "ltr" },
+  { code: "tr", label: "Türkçe", short: "TR", dir: "ltr" },
+  { code: "ru", label: "русский", short: "RU", dir: "ltr" },
+  { code: "id", label: "Indonesia", short: "ID", dir: "ltr" },
 ];
 
 export const dirOf = (l: Lang): "rtl" | "ltr" => (l === "ar" ? "rtl" : "ltr");
-export const isLang = (v: unknown): v is Lang => v === "ar" || v === "en" || v === "fr";
+export const isLang = (v: unknown): v is Lang => LANGS.some((l) => l.code === v);
 
 type Dict = Record<string, string>;
 
@@ -195,7 +200,99 @@ const fr: Dict = {
   close: "Fermer",
 };
 
-export const DICT: Record<Lang, Dict> = { ar, en, fr };
+const de: Dict = {
+  appName: "ArabChat", rooms: "Räume", featuredRooms: "Empfohlene Räume",
+  favorites: "Favoriten", search: "Suche", more: "Mehr",
+  categories: "Kategorien & Länder", usersCount: "{n} Nutzer", roomsCount: "{n} Räume",
+  typeMessage: "Nachricht schreiben", chatClosedForGuests: "Chat ist für Gäste geschlossen", loading: "Wird geladen...",
+  searching: "Suche...", noResults: "Keine Ergebnisse", noRooms: "Noch keine Räume",
+  noFavRooms: "Noch keine Favoriten.", favHint: "Tippe auf den Stern neben einem Raum, um ihn hinzuzufügen.", noCategories: "Noch keine Kategorien",
+  noRoomsInCategory: "Keine Räume in dieser Kategorie", searchRoom: "Raum suchen...", loadFailed: "Daten konnten nicht geladen werden. Prüfe, ob schema.sql in Supabase ausgeführt wurde.",
+  settings: "Einstellungen", language: "Sprache", chooseLang: "App-Sprache wählen",
+  langSaved: "Deine Wahl wird gespeichert und bleibt nach dem Schließen der App", sounds: "Raumtöne", soundsHint: "beitreten / verlassen / Mikro",
+  about: "Über ArabChat", aboutText: "Eine Chat-App mit Räumen und Kategorien. Wähle ein Land oder eine Kategorie, öffne einen Raum und chatte.", clearData: "Gespeicherte Daten löschen (Favoriten und Namen)",
+  cleared: "Gelöscht", version: "Version 1.0.0", notFound: "Seite nicht gefunden",
+  backToRooms: "Zurück zu den Räumen", waiting: "Bitte warten", loadingRooms: "Räume werden geladen",
+  back: "Zurück", joining: "Beitritt...", noOneOnline: "Niemand online",
+  camera: "Kamera", cameraOn: "Kamera ist an", cameraOff: "Kamera ist aus",
+  startCamera: "Kamera starten", stopCamera: "Kamera stoppen", frontCamera: "Vorne",
+  backCamera: "Hinten", watching: "schaut zu", stopWatching: "Zuschauen beenden",
+  watchRequests: "Zuschau-Anfragen", requestWatch: "Zuschauen anfragen", accept: "Annehmen",
+  reject: "Ablehnen", noRequests: "Keine Anfragen", requested: "Anfrage gesendet — wartet auf Zustimmung",
+  live: "Live", videoOff: "Video aus", expand: "Vergrößern",
+  close: "Schließen",
+};
+
+const tr: Dict = {
+  appName: "ArabChat", rooms: "Odalar", featuredRooms: "Öne çıkan odalar",
+  favorites: "Favoriler", search: "Ara", more: "Daha",
+  categories: "Kategoriler ve ülkeler", usersCount: "{n} kullanıcı", roomsCount: "{n} oda",
+  typeMessage: "Mesaj yaz", chatClosedForGuests: "Sohbet misafirlere kapalı", loading: "Yükleniyor...",
+  searching: "Aranıyor...", noResults: "Sonuç yok", noRooms: "Henüz oda yok",
+  noFavRooms: "Henüz favori oda yok.", favHint: "Bir odanın yanındaki yıldıza dokunarak buraya ekle.", noCategories: "Henüz kategori yok",
+  noRoomsInCategory: "Bu kategoride oda yok", searchRoom: "Oda ara...", loadFailed: "Veriler yüklenemedi. Supabase'de schema.sql çalıştırıldı mı?",
+  settings: "Ayarlar", language: "Dil", chooseLang: "Uygulama dilini seç",
+  langSaved: "Seçimin kaydedilir ve uygulamayı kapatsan da kalır", sounds: "Oda sesleri", soundsHint: "giriş / çıkış / mikrofon",
+  about: "ArabChat hakkında", aboutText: "Odalar ve kategorilerle çalışan bir sohbet uygulaması. Bir ülke ya da kategori seç, bir odaya gir ve sohbet et.", clearData: "Kayıtlı verileri sil (favoriler ve isimler)",
+  cleared: "Silindi", version: "Sürüm 1.0.0", notFound: "Sayfa bulunamadı",
+  backToRooms: "Odalara dön", waiting: "Lütfen bekle", loadingRooms: "Odalar yükleniyor",
+  back: "Geri", joining: "Giriş yapılıyor...", noOneOnline: "Kimse çevrimiçi değil",
+  camera: "Kamera", cameraOn: "Kamera açık", cameraOff: "Kamera kapalı",
+  startCamera: "Kamerayı aç", stopCamera: "Kamerayı kapat", frontCamera: "Ön",
+  backCamera: "Arka", watching: "izliyor", stopWatching: "İzlemeyi bırak",
+  watchRequests: "İzleme istekleri", requestWatch: "İzlemek istiyorum", accept: "Kabul",
+  reject: "Reddet", noRequests: "İstek yok", requested: "İstek gönderildi — onay bekleniyor",
+  live: "Canlı", videoOff: "Video kapalı", expand: "Büyüt",
+  close: "Kapat",
+};
+
+const ru: Dict = {
+  appName: "ArabChat", rooms: "Комнаты", featuredRooms: "Избранные комнаты",
+  favorites: "Избранное", search: "Поиск", more: "Ещё",
+  categories: "Категории и страны", usersCount: "{n} пользователей", roomsCount: "{n} комнат",
+  typeMessage: "Написать сообщение", chatClosedForGuests: "Чат закрыт для гостей", loading: "Загрузка...",
+  searching: "Поиск...", noResults: "Нет результатов", noRooms: "Комнат пока нет",
+  noFavRooms: "Избранных комнат пока нет.", favHint: "Нажмите на звезду рядом с комнатой, чтобы добавить её.", noCategories: "Категорий пока нет",
+  noRoomsInCategory: "В этой категории нет комнат", searchRoom: "Найти комнату...", loadFailed: "Не удалось загрузить данные. Проверьте, что schema.sql выполнен в Supabase.",
+  settings: "Настройки", language: "Язык", chooseLang: "Выберите язык приложения",
+  langSaved: "Выбор сохраняется и остаётся после закрытия приложения", sounds: "Звуки комнаты", soundsHint: "вход / выход / микрофон",
+  about: "О ArabChat", aboutText: "Чат с комнатами и категориями. Выберите страну или категорию, откройте комнату и общайтесь.", clearData: "Удалить сохранённые данные (избранное и имена)",
+  cleared: "Удалено", version: "Версия 1.0.0", notFound: "Страница не найдена",
+  backToRooms: "Назад к комнатам", waiting: "Подождите", loadingRooms: "Загрузка комнат",
+  back: "Назад", joining: "Вход...", noOneOnline: "Никого нет онлайн",
+  camera: "Камера", cameraOn: "Камера включена", cameraOff: "Камера выключена",
+  startCamera: "Включить камеру", stopCamera: "Выключить камеру", frontCamera: "Передняя",
+  backCamera: "Задняя", watching: "смотрит", stopWatching: "Прекратить просмотр",
+  watchRequests: "Запросы на просмотр", requestWatch: "Запросить просмотр", accept: "Принять",
+  reject: "Отклонить", noRequests: "Нет запросов", requested: "Запрос отправлен — ждём одобрения",
+  live: "В эфире", videoOff: "Видео выключено", expand: "Увеличить",
+  close: "Закрыть",
+};
+
+const id: Dict = {
+  appName: "ArabChat", rooms: "Ruang", featuredRooms: "Ruang unggulan",
+  favorites: "Favorit", search: "Cari", more: "Lainnya",
+  categories: "Kategori & negara", usersCount: "{n} pengguna", roomsCount: "{n} ruang",
+  typeMessage: "Tulis pesan", chatClosedForGuests: "Obrolan ditutup untuk tamu", loading: "Memuat...",
+  searching: "Mencari...", noResults: "Tidak ada hasil", noRooms: "Belum ada ruang",
+  noFavRooms: "Belum ada ruang favorit.", favHint: "Ketuk bintang di samping ruang untuk menambahkannya.", noCategories: "Belum ada kategori",
+  noRoomsInCategory: "Tidak ada ruang di kategori ini", searchRoom: "Cari ruang...", loadFailed: "Gagal memuat data. Pastikan schema.sql sudah dijalankan di Supabase.",
+  settings: "Pengaturan", language: "Bahasa", chooseLang: "Pilih bahasa aplikasi",
+  langSaved: "Pilihanmu disimpan dan tetap ada setelah aplikasi ditutup", sounds: "Suara ruang", soundsHint: "masuk / keluar / mikrofon",
+  about: "Tentang ArabChat", aboutText: "Aplikasi obrolan dengan ruang dan kategori. Pilih negara atau kategori, buka ruang, dan mulai mengobrol.", clearData: "Hapus data tersimpan (favorit dan nama)",
+  cleared: "Dihapus", version: "Versi 1.0.0", notFound: "Halaman tidak ditemukan",
+  backToRooms: "Kembali ke ruang", waiting: "Mohon tunggu", loadingRooms: "Memuat daftar ruang",
+  back: "Kembali", joining: "Masuk...", noOneOnline: "Tidak ada yang online",
+  camera: "Kamera", cameraOn: "Kamera menyala", cameraOff: "Kamera mati",
+  startCamera: "Nyalakan kamera", stopCamera: "Matikan kamera", frontCamera: "Depan",
+  backCamera: "Belakang", watching: "menonton", stopWatching: "Berhenti menonton",
+  watchRequests: "Permintaan menonton", requestWatch: "Minta menonton", accept: "Terima",
+  reject: "Tolak", noRequests: "Tidak ada permintaan", requested: "Permintaan dikirim — menunggu persetujuan",
+  live: "Langsung", videoOff: "Video mati", expand: "Perbesar",
+  close: "Tutup",
+};
+
+export const DICT: Record<Lang, Dict> = { ar, en, fr, de, tr, ru, id };
 
 /** يرجّع النص المترجم، ويستبدل {n} بالرقم لو موجود */
 export function translate(lang: Lang, key: string, vars?: Record<string, string | number>): string {
