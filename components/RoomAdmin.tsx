@@ -5,6 +5,7 @@ import { createClient } from "@/utils/supabase/client";
 import { ROLE_INFO } from "@/lib/constants";
 import type { Session } from "@/lib/types";
 import AccountsManager, { PINK, PINK_BG, PINK_DARK, type Perms } from "./AccountsManager";
+import CapacityPanel from "./CapacityPanel";
 
 type TabId = "info" | "accounts" | "settings" | "bans" | "exit" | "reports";
 
@@ -225,7 +226,10 @@ export default function RoomAdmin({
           </div>
         )}
 
-        {tab === "accounts" && can("manage_accounts") && <AccountsManager session={session} myPerms={perms} />}
+        {tab === "accounts" && can("manage_accounts") && <>
+              <AccountsManager session={session} myPerms={perms} />
+              <CapacityPanel session={session} />
+            </>}
 
         {tab === "settings" && (
           <div className="space-y-3 px-3 pb-6 pt-3">
