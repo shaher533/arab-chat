@@ -428,3 +428,39 @@
 
 /* بادج العدد الأخضر اللي كان واقف فوق القايمة */
 .ac-badge-float{ display: none !important; }
+
+/* AC_MSG_AVATAR_V3 */
+
+/* ============================================================
+   أفاتار صاحب الرسالة بدل النجمة + شيل تاج الماستر
+   ============================================================ */
+
+.ac-msg-head .ac-av,
+.ac-msg-head .ac-av-img{
+  width: clamp(16px, 6vw, 24px) !important;
+  height: clamp(16px, 6vw, 24px) !important;
+  border-radius: 50%;
+}
+.ac-msg-head .ac-av{ border: 1px solid #d5dde3; }
+
+/* التاج بتاع الماستر في قايمة الموجودين */
+.ac-user-row .ac-rolemark,
+.ac-user-row .role-mark{ display: none !important; }
+
+/* الخط الرأسي: بلون رتبة صاحب الرسالة بدل اللون الثابت */
+.ac-msgs-wrap{ border-inline-start: 0 !important; border-left: 0 !important; }
+.ac-msg{ border-left: 4px solid #000; }
+
+/* نص الرسالة العامة في نص الشريط، والمايك زي ما هو على الشمال */
+.ac-public{ position: relative; }
+.ac-public .mic{
+  position: absolute !important;
+  left: clamp(8px, 3vw, 14px) !important;
+  top: 50% !important;
+  transform: translateY(-50%);
+}
+.ac-public .txt{
+  flex: 1 1 auto;
+  text-align: center !important;
+  padding-inline: clamp(44px, 15vw, 66px);
+}
