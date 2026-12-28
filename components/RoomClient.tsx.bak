@@ -135,6 +135,62 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const expiredFor = useRef("");
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  // سحب الشاشة + قايمة الرسالة + الرسالة العامة (AC_SWIPE_V1)
+  const chatRef = useRef<HTMLDivElement | null>(null);
+  const chatScroll = useRef(0);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const [msgMenu, setMsgMenu] = useState<Message | null>(null);
+  const [announce, setAnnounce] = useState<string | null>(null);
+
+  const onSwipeStart = (e: { touches: ArrayLike<{ clientX: number; clientY: number }> }) => {
+    const t = e.touches && e.touches[0];
+    if (t) swipeStart.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const onSwipeEnd = (e: { changedTouches: ArrayLike<{ clientX: number; clientY: number }> }) => {
+    const s = swipeStart.current;
+    swipeStart.current = null;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!s || !t) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > 70) return;
+    if (dx > 0) {
+      setPanel("users");
+    } else if (panel === "users") {
+      setPanel("none");
+    }
+  };
+
+  useEffect(() => {
+    if (panel === "none" && chatRef.current) {
+      chatRef.current.scrollTop = chatScroll.current;
+    }
+  }, [panel]);
+
+  const sendAnnounce = async () => {
+    if (!session || announce === null) return;
+    const txt = announce.trim();
+    if (!txt) return;
+    const { error: anErr } = await supabase.rpc("public_message", { p_token: session.token, p_text: txt });
+    if (anErr) {
+      window.alert(anErr.message);
+      return;
+    }
+    setAnnounce(null);
+  };
+
+  const clearForAllNow = async () => {
+    if (!session) return;
+    if (!window.confirm("مسح النص للجميع؟ الرسايل هتختفي عند كل الموجودين ومش هترجع.")) return;
+    const { error: clErr } = await supabase.rpc("clear_chat_all", { p_token: session.token });
+    if (clErr) {
+      window.alert(clErr.message);
+      return;
+    }
+    setMessages([]);
+  };
+
   const realtimeOk = useRef(false);
   const lastTime = useRef("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -762,7 +818,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
 
       {/* المتصلون */}
       {panel === "users" && (
-        <div className="ac-users">
+        <div className="ac-users" onTouchStart={onSwipeStart} onTouchEnd={onSwipeEnd}>
           <div className="ac-users-list">
             {online.length === 0 ? (
               <div className="p-6 text-center text-gray-400">{t("noOneOnline")}</div>
@@ -843,7 +899,11 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
           }`}
           style={theme.chatBg ? { background: theme.chatBg } : undefined}
           onClick={() => panel !== "menu" && setPanel("none")}
-        >
+        
+          ref={chatRef}
+          onScroll={(e) => { chatScroll.current = e.currentTarget.scrollTop; }}
+          onTouchStart={onSwipeStart}
+          onTouchEnd={onSwipeEnd}>
           {welcome.trim() !== "" && (
             <div className="ac-pinned">
               <div className="ac-rule" />
@@ -854,7 +914,14 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
           {messages
             .filter((m) => m.sender_role.startsWith("system_") || !ignored.includes(m.sender_name))
             .map((m) =>
-              m.sender_role.startsWith("system_") ? (
+              m.sender_role === "system_public" ? (
+                <div key={m.id} dir="rtl" className="ac-public">
+                  <span className="mic">
+                    <MicIcon size={30} />
+                  </span>
+                  <span className="txt" dir="auto">{m.content}</span>
+                </div>
+              ) : m.sender_role.startsWith("system_") ? (
                 <div
                   key={m.id}
                   dir="rtl"
@@ -872,7 +939,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                   <span dir="auto">{m.content}</span>
                 </div>
               ) : (
-                <div key={m.id} dir="rtl" className="ac-msg">
+                <div key={m.id} dir="rtl" className="ac-msg" onClick={() => setMsgMenu(m)}>
                   <div className="ac-msg-head">
                     <svg className="star" viewBox="0 0 24 24" fill="#FFD21F" stroke="#111" strokeWidth="1.6" strokeLinejoin="round">
                       <path d="M12 2.6l2.9 6.1 6.7.95-4.9 4.65 1.2 6.6L12 17.6l-5.9 3.3 1.2-6.6L2.4 9.65l6.7-.95z" />
@@ -899,6 +966,45 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
             )}
           <div ref={bottomRef} />
         </div>
+      )}
+
+      {/* قايمة الرسالة (AC_SWIPE_V1) */}
+      {msgMenu && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setMsgMenu(null)} />
+          <div dir="rtl" className="ac-msgmenu">
+            <div className="t" dir="auto">{msgMenu.sender_name}</div>
+            {can("clear_chat") && (
+              <button onClick={() => { setMsgMenu(null); clearForAllNow(); }}>مسح النص للجميع</button>
+            )}
+            {can("public_msg") && (
+              <button onClick={() => { setMsgMenu(null); setAnnounce(""); }}>رسالة عامة</button>
+            )}
+            <button onClick={() => setMsgMenu(null)}>إغلاق</button>
+          </div>
+        </>
+      )}
+
+      {/* صندوق الرسالة العامة (AC_SWIPE_V1) */}
+      {announce !== null && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40" onClick={() => setAnnounce(null)} />
+          <div dir="rtl" className="ac-announce">
+            <div className="h">رسالة عامة</div>
+            <textarea
+              dir="auto"
+              rows={3}
+              maxLength={500}
+              value={announce}
+              onChange={(e) => setAnnounce(e.target.value)}
+              placeholder="اكتب الرسالة اللي هتظهر للكل"
+            />
+            <div className="row">
+              <button className="send" onClick={sendAnnounce}>إرسال</button>
+              <button className="cancel" onClick={() => setAnnounce(null)}>إلغاء</button>
+            </div>
+          </div>
+        </>
       )}
 
       {/* قائمة المستخدم المنبثقة */}

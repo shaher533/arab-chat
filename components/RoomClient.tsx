@@ -1,4 +1,5 @@
 "use client";
+// AC_MSG_AVATAR_V3
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -73,12 +74,7 @@ type DemoData = { session: Session; messages: Message[]; online?: OnlineUser[]; 
 // علامة الرتبة بجوار الاسم في قايمة الأعضاء (تاج / درع / نجمة)
 function RoleMark({ role }: { role: string }) {
   const box = { width: "clamp(12px,4vw,18px)", height: "clamp(12px,4vw,18px)" } as const;
-  if (role === "master" || role === "master_f")
-    return (
-      <svg viewBox="0 0 24 24" style={box} fill="#E8B21F" aria-hidden>
-        <path d="M3 7l4 3 5-6 5 6 4-3-2 11H5z" />
-      </svg>
-    );
+  if (role === "master" || role === "master_f") return null;
   if (role === "s_admin")
     return (
       <svg viewBox="0 0 24 24" style={box} fill="#1b8f00" aria-hidden>
@@ -939,11 +935,9 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
                   <span dir="auto">{m.content}</span>
                 </div>
               ) : (
-                <div key={m.id} dir="rtl" className="ac-msg" onClick={() => setMsgMenu(m)}>
+                <div key={m.id} dir="rtl" className="ac-msg" style={{ borderLeftColor: staffColor(m.sender_role) ?? "#000" }} onClick={() => setMsgMenu(m)}>
                   <div className="ac-msg-head">
-                    <svg className="star" viewBox="0 0 24 24" fill="#FFD21F" stroke="#111" strokeWidth="1.6" strokeLinejoin="round">
-                      <path d="M12 2.6l2.9 6.1 6.7.95-4.9 4.65 1.2 6.6L12 17.6l-5.9 3.3 1.2-6.6L2.4 9.65l6.7-.95z" />
-                    </svg>
+                    <Avatar id={m.sender_avatar} className="ac-msg-av" />
                     <span className="nm" dir="auto">{m.sender_name}</span>
                     <span className="tm" dir="ltr">{clock(m.created_at)}</span>
                   </div>
