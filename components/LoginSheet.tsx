@@ -120,7 +120,7 @@ export default function LoginSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55">
-      <form onSubmit={submit} className="relative w-full max-w-md bg-white pb-3 text-black">
+      <form onSubmit={submit} className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto bg-white pb-3 text-black">
         {/* التبويبات */}
         <div className="bg-[#CA6D9C]">
           <div className="flex">
@@ -180,28 +180,6 @@ export default function LoginSheet({
             </svg>
           </button>
 
-          {showAvatars && (
-            <div className="absolute bottom-full left-1/2 z-10 mb-1 w-[calc(100%-1rem)] max-w-full -translate-x-1/2 overflow-x-hidden overflow-y-auto border border-gray-300 bg-white p-1.5 shadow-lg">
-              <div className="grid grid-cols-5 gap-1.5">
-                {REAL_AVATARS.map((a) => (
-                  <button
-                    key={a}
-                    type="button"
-                    onClick={() => {
-                      setAvatar(a);
-                      setShowAvatars(false);
-                    }}
-                    className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded ${
-                      a === avatar ? "ring-2 ring-[#cc709d]" : ""
-                    }`}
-                  >
-                    <Avatar id={a} className="ac-av-full" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {showNames && (
             <div className="absolute left-0 right-0 top-full z-10 border bg-white shadow-lg">
               {names.length === 0 ? (
@@ -224,6 +202,29 @@ export default function LoginSheet({
             </div>
           )}
         </div>
+
+        {/* شبكة الصور — جوه الشيت تحت خانة الاسم (مش absolute عشان ما تطلعش بره الشيت) */}
+        {showAvatars && (
+          <div className="mx-3 mt-2 border border-[#e2e2e2] bg-white p-1.5">
+            <div className="grid grid-cols-5 gap-1.5">
+              {REAL_AVATARS.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  onClick={() => {
+                    setAvatar(a);
+                    setShowAvatars(false);
+                  }}
+                  className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded ${
+                    a === avatar ? "ring-2 ring-[#cc709d]" : ""
+                  }`}
+                >
+                  <Avatar id={a} className="ac-av-full" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* كلمة المرور */}
         {tab !== "guest" && (
