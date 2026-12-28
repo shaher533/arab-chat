@@ -18,6 +18,7 @@ const FILES: { [k: string]: string } = {
 // صور شيت لقانا المقصوصة من نفس الشيت:
 // i1..i18 = صفوف الإيموجي (أول خانة i1 = الأفاتار الافتراضي "بدون صورة")
 // p1..p27 = صفوف الوجوه
+// c1..c6 = الأهلي، الزمالك، ريال، برشلونة، عقرب، أسد
 const ICON_COUNT = 18;
 for (let i = 1; i <= ICON_COUNT; i++) {
   FILES["i" + i] = "/avatars/i_" + String(i).padStart(2, "0") + ".png";
@@ -26,6 +27,12 @@ const FACE_COUNT = 27;
 for (let i = 1; i <= FACE_COUNT; i++) {
   FILES["p" + i] = "/avatars/p_" + String(i).padStart(2, "0") + ".png";
 }
+FILES.c1 = "/avatars/c_01.png";
+FILES.c2 = "/avatars/c_02.png";
+FILES.c3 = "/avatars/c_03.png";
+FILES.c4 = "/avatars/c_04.png";
+FILES.c5 = "/avatars/c_05.png";
+FILES.c6 = "/avatars/c_06.png";
 
 const CYCLE = [FILES.default, FILES.face, FILES.butterfly, FILES.butterfly2, FILES.star];
 
