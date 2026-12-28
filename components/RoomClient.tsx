@@ -523,6 +523,18 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
     else voice.take();
   };
 
+  // الرجوع: يقفل البانل/الشيت المفتوح الأول وميروحش لشاشة تانية
+  useEffect(() => {
+    if (panel === "none" && !showColors && !userMenu && !infoUser) return;
+    return registerBack(() => {
+      if (userMenu) { setUserMenu(null); return true; }
+      if (infoUser) { setInfoUser(null); return true; }
+      if (showColors) { setShowColors(false); return true; }
+      setPanel("none");
+      return true;
+    });
+  }, [panel, showColors, userMenu, infoUser]);
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#4f4f4f] text-white">
@@ -544,18 +556,6 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const guestBlocked = !!session && session.role === "guest" && !room.allow_guest_chat;
   const holder = voice.holder;
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? "none" : p));
-
-  // الرجوع: يقفل البانل/الشيت المفتوح الأول وميروحش لشاشة تانية
-  useEffect(() => {
-    if (panel === "none" && !showColors && !userMenu && !infoUser) return;
-    return registerBack(() => {
-      if (userMenu) { setUserMenu(null); return true; }
-      if (infoUser) { setInfoUser(null); return true; }
-      if (showColors) { setShowColors(false); return true; }
-      setPanel("none");
-      return true;
-    });
-  }, [panel, showColors, userMenu, infoUser]);
 
   const menuItems: { label: string; onClick: () => void; show?: boolean }[] = [
     { label: "الحالة", onClick: setStatus },
