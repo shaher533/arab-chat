@@ -15,7 +15,13 @@ const FILES: { [k: string]: string } = {
   star: "/avatars/avatar_star.png",
 };
 
-// وجوه شيت لقانا المقصوصة (p1..p27) — صور حقيقية من نفس الشيت
+// صور شيت لقانا المقصوصة من نفس الشيت:
+// i1..i18 = صفوف الإيموجي (أول خانة i1 = الأفاتار الافتراضي "بدون صورة")
+// p1..p27 = صفوف الوجوه
+const ICON_COUNT = 18;
+for (let i = 1; i <= ICON_COUNT; i++) {
+  FILES["i" + i] = "/avatars/i_" + String(i).padStart(2, "0") + ".png";
+}
 const FACE_COUNT = 27;
 for (let i = 1; i <= FACE_COUNT; i++) {
   FILES["p" + i] = "/avatars/p_" + String(i).padStart(2, "0") + ".png";

@@ -23,7 +23,8 @@ export default function AvatarPicker({
 
   return (
     <div className="mx-3 mt-2 max-h-[40dvh] overflow-y-auto border border-[#e2e2e2] bg-white p-1.5">
-      <div className="grid grid-cols-9 gap-1">
+      {/* dir=ltr عشان الترتيب يمشي شمال→يمين زي شيت لقانا بالحرف */}
+      <div dir="ltr" className="grid grid-cols-9 gap-1">
         {[...ICON_AVATARS, ...FACE_AVATARS].map((a) => (
           <button
             key={a}
