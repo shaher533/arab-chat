@@ -6,6 +6,7 @@ import RoomRow from "@/components/RoomRow";
 import { useI18n } from "@/components/LangProvider";
 import { createClient } from "@/utils/supabase/client";
 import { getFavorites } from "@/lib/storage";
+import { applyOrder, loadRoomOrder } from "@/lib/room-order";
 import type { Room } from "@/lib/types";
 
 export default function FavoritesPage() {
@@ -19,14 +20,14 @@ export default function FavoritesPage() {
       setLoading(false);
       return;
     }
-    createClient()
-      .from("rooms_with_counts")
-      .select("*")
-      .in("id", ids)
-      .then(({ data }) => {
-        setRooms((data ?? []) as Room[]);
-        setLoading(false);
-      });
+    const supabase = createClient();
+    Promise.all([
+      supabase.from("rooms_with_counts").select("*").in("id", ids),
+      loadRoomOrder(supabase),
+    ]).then(([{ data }, order]) => {
+      setRooms(applyOrder((data ?? []) as Room[], order));
+      setLoading(false);
+    });
   }, []);
 
   return (

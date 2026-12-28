@@ -100,6 +100,12 @@ function RoleMark({ role }: { role: string }) {
   return null;
 }
 
+// بعد «مسح المحادثة للجميع»: أي رسالة قبل آخر علامة مسح تختفي من الشاشة
+function messagesAfterClear<T extends { sender_role: string }>(list: T[]): T[] {
+  const i = list.map((m) => m.sender_role).lastIndexOf("system_clear");
+  return i > 0 ? list.slice(i) : list;
+}
+
 export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData }) {
   const router = useRouter();
   const supabase = createClient();
@@ -557,7 +563,23 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const holder = voice.holder;
   const toggle = (p: Panel) => setPanel((cur) => (cur === p ? "none" : p));
 
+  // مسح المحادثة للجميع — للمشرفين بس. الرسايل تتمسح من الداتابيز والكل يشوف الغرفة فاضية.
+  const clearChatForAll = async () => {
+    if (!session) return;
+    if (!window.confirm("مسح المحادثة للجميع؟ الرسايل هتختفي عند كل الموجودين ومش هترجع تاني.")) return;
+    setPanel("none");
+    const { error: clrErr } = await supabase.rpc("clear_chat_all", { p_token: session.token });
+    if (clrErr) {
+      window.alert(clrErr.message);
+      return;
+    }
+    setMessages([]);
+  };
+
   const menuItems: { label: string; onClick: () => void; show?: boolean }[] = [
+    ...(can("clear_chat")
+      ? [{ label: "مسح المحادثة للجميع", onClick: clearChatForAll }]
+      : []),
     { label: "الحالة", onClick: setStatus },
     { label: "الاعدادات", onClick: () => setPanel("settings") },
     {
@@ -851,7 +873,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
               <div className="ac-rule" />
             </div>
           )}
-          {messages
+          {messagesAfterClear(messages)
             .filter((m) => m.sender_role.startsWith("system_") || !ignored.includes(m.sender_name))
             .map((m) =>
               m.sender_role.startsWith("system_") ? (
