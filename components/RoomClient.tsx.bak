@@ -1,4 +1,5 @@
 "use client";
+// AC_EMOJI_V1
 // AC_MSG_AVATAR_V3
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,11 +32,25 @@ import {
   UsersIcon,
 } from "./RoomIcons";
 
-const EMOJIS = [
-  "😀", "😁", "😂", "🤣", "😊", "😍", "😘", "😎", "🤔", "😢",
-  "😭", "😡", "👍", "👏", "🙏", "💪", "❤️", "💔", "🌹", "🔥",
-  "⭐", "🎉", "☕", "🎵", "👑", "🌙", "✨", "💐", "😴", "🤝",
+// تصنيفات الوجوه (نصوص نظام — مفيش صور)
+const EMOJI_CATS: { key: string; icon: string; list: string[] }[] = [
+  { key: "recent", icon: "🕘", list: [] },
+  { key: "smileys", icon: "😀", list: ["😀", "😃", "😄", "😁", "😆", "😅", "😂", "🤣", "😊", "😇", "🙂", "🙃", "😉", "😌", "😍", "🥰", "😘", "😗", "😙", "😚", "😋", "😛", "😝", "😜", "🤪", "🤨", "🧐", "🤓", "😎", "🥳", "😏", "😒", "😞", "😔", "😟", "😕", "🙁", "☹️", "😣", "😖", "😫", "😩", "🥺", "😢", "😭", "😤", "😠", "😡", "🤬", "🤯", "😳", "🥵", "🥶", "😱", "😨", "😰", "😥", "😓", "🤗", "🤔", "🤭", "🤫", "🤥", "😶", "😐", "😑", "😬", "🙄", "😯", "😦", "😧", "😮", "😲", "🥱", "😴", "🤤", "😪", "😵", "🤐", "🥴", "🤢", "🤮", "🤧", "😷", "🤒", "🤕"] },
+  { key: "hands", icon: "👋", list: ["👋", "🤚", "🖐️", "✋", "🖖", "👌", "🤌", "🤏", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉", "👆", "🖕", "👇", "☝️", "👍", "👎", "✊", "👊", "🤛", "🤜", "👏", "🙌", "👐", "🤲", "🤝", "🙏", "✍️", "💅", "🤳", "💪", "🦾", "🦵", "🦶", "👂", "🦻", "👃", "👀", "👁️", "🧠", "🫀", "🫁", "🦷", "🦴", "👅", "👄"] },
+  { key: "hearts", icon: "❤️", list: ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "🤍", "🤎", "💔", "❣️", "💕", "💞", "💓", "💗", "💖", "💘", "💝", "💟", "♥️", "💌", "💋", "🫶", "🌹", "🌷", "🌸", "💐", "🎁", "🎀"] },
+  { key: "objects", icon: "💡", list: ["💡", "🔥", "⭐", "✨", "💫", "⚡", "☀️", "🌙", "☁️", "🌈", "❄️", "⛄", "🌊", "🍀", "🌺", "🌻", "🌼", "🍎", "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🥭", "🍍", "🥥", "🥝", "🍅", "🥑", "🍆", "🥔", "🥕", "🌽", "🌶️", "🥒", "🥬", "🥦", "🍄", "🥜", "🍞", "🥐", "🥖", "🧀", "🍖", "🍗", "🍔", "🍟", "🍕", "🌭", "🥪", "🌮", "🌯", "🍜", "🍝", "🍣", "🍤", "🍦", "🍩", "🍪", "🎂", "🍰", "🍫", "🍬", "🍭", "☕", "🍵", "🥤", "🍺", "🍷", "🎈", "🎉", "🎊", "🎵", "🎶", "📱", "💻", "⌚", "📷", "🎧", "🚗", "✈️", "🏠", "💰", "💎", "🔑", "📌", "📎", "✏️", "📚", "⚽", "🏀", "🎾"] },
 ];
+
+// زرار الكيبورد اللي بيقفل اللوحة
+function KbIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#22405A" strokeWidth="1.8" aria-hidden>
+      <rect x="2" y="6" width="20" height="12" rx="2" />
+      <path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10" />
+    </svg>
+  );
+}
+
 
 const clock = (iso: string) => {
   const d = new Date(iso);
@@ -131,6 +146,44 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
   const expiredFor = useRef("");
 
   const bottomRef = useRef<HTMLDivElement>(null);
+  // لوحة الوجوه (AC_EMOJI_V1)
+  const [emojiCat, setEmojiCat] = useState("smileys");
+  const [recentEmoji, setRecentEmoji] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("arabchat:emoji-recent");
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        setRecentEmoji(arr.filter((x) => typeof x === "string").slice(0, 40));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const pickEmoji = (e: string) => {
+    setText((v) => v + e);
+    setRecentEmoji((r) => {
+      const next = [e, ...r.filter((x) => x !== e)].slice(0, 40);
+      try {
+        window.localStorage.setItem("arabchat:emoji-recent", JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
+
+  const toggleEmoji = () => {
+    setShowEmoji((v) => {
+      const next = !v;
+      if (next) inputRef.current?.blur();
+      else setTimeout(() => inputRef.current?.focus(), 0);
+      return next;
+    });
+  };
+
   // سحب الشاشة + قايمة الرسالة + الرسالة العامة (AC_SWIPE_V1)
   const chatRef = useRef<HTMLDivElement | null>(null);
   const chatScroll = useRef(0);
@@ -1200,23 +1253,7 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
               ))}
             </div>
           )}
-          {showEmoji && (
-            <div className="absolute bottom-full end-2 mb-1 grid w-[85%] max-w-[360px] grid-cols-10 gap-0.5 border bg-white p-1 shadow-lg">
-              {EMOJIS.map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => {
-                    setText((v) => v + e);
-                    inputRef.current?.focus();
-                  }}
-                  className="text-xl leading-none"
-                >
-                  {e}
-                </button>
-              ))}
-            </div>
-          )}
+          
 
           <div className="ac-composer">
             <button
@@ -1259,8 +1296,8 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
               style={{ color }}
             />
 
-            <button type="button" onClick={() => setShowEmoji((v) => !v)} aria-label="الوجوه" className="ac-smile">
-              <SmileIcon size={30} />
+            <button type="button" onClick={toggleEmoji} aria-label={showEmoji ? "الكيبورد" : "الوجوه"} className="ac-smile">
+              {showEmoji ? <KbIcon /> : <SmileIcon size={30} />}
             </button>
 
             <button
@@ -1274,6 +1311,43 @@ export default function RoomClient({ room, demo }: { room: Room; demo?: DemoData
           </div>
         </form>
       )}
+
+      {/* لوحة الوجوه (AC_EMOJI_V1) */}
+      {showEmoji && session && (
+        <div dir="rtl" className="ac-emoji-panel">
+          <div className="ac-emoji-bar">
+            <button type="button" className="ac-emoji-del" onClick={() => setText((v) => v.slice(0, -1))} aria-label="مسح">
+              ⌫
+            </button>
+            {EMOJI_CATS.map((c) => (
+              <button
+                key={c.key}
+                type="button"
+                className={emojiCat === c.key ? "on" : ""}
+                onClick={() => setEmojiCat(c.key)}
+                aria-label={c.key}
+              >
+                {c.icon}
+              </button>
+            ))}
+          </div>
+          <div className="ac-emoji-grid">
+            {(emojiCat === "recent"
+              ? recentEmoji
+              : EMOJI_CATS.find((c) => c.key === emojiCat)?.list ?? []
+            ).map((e, i) => (
+              <button key={e + "-" + i} type="button" onClick={() => pickEmoji(e)}>
+                {e}
+              </button>
+            ))}
+            {emojiCat === "recent" && recentEmoji.length === 0 && (
+              <div className="ac-emoji-empty">لسه مفيش وجوه مستخدمة — اختار وجه وهو هيتحفظ هنا</div>
+            )}
+          </div>
+        </div>
+      )}
+
+
 
       {voice.needAudio && voice.status === "on" && (
         <button
